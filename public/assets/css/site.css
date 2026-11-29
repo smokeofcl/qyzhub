@@ -890,3 +890,25 @@ body.modal-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .game-modal-card { animation: none; }
 }
+
+/* Painel flutuante sobreposto ao dashboard */
+.float-panel {
+  position: absolute;
+  right: -14px;
+  bottom: -36px;
+  width: min(46%, 300px);
+  height: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: #060606;
+  box-shadow: 0 26px 46px rgba(0, 0, 0, 0.72), inset 0 1px rgba(255, 255, 255, 0.06);
+  transform: rotate(6deg) translateZ(40px);
+  transform-origin: bottom right;
+  pointer-events: none;
+  z-index: 3;
+}
+.float-panel[hidden] { display: none !important; }
+
+@media (max-width: 860px) {
+  .float-panel { width: min(52%, 220px); right: -6px; bottom: -24px; transform: rotate(5deg); }
+}

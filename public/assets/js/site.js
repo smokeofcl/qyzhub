@@ -18,7 +18,7 @@ const state = {
   plans: [],
   metrics: null,
   loaderSnippet: '',
-  assets: { logo: null, banner: null, dashboard: null, games: [] },
+  assets: { logo: null, banner: null, dashboard: null, float: null, games: [] },
 };
 
 function number(value) {
@@ -101,14 +101,27 @@ function renderAssets() {
       preview.hidden = false;
       visual.classList.add('has-custom-image');
       visual.setAttribute('aria-label', 'Prévia do painel QyzHub');
+      mock.hidden = true;
     } else {
       preview.hidden = true;
       preview.removeAttribute('src');
       mock.hidden = false;
       visual.classList.remove('has-custom-image');
-      return;
     }
-    mock.hidden = true;
+  }
+
+  const float = state.assets.float?.url || null;
+  const floatImage = document.querySelector('#float-image');
+  if (floatImage) {
+    if (float) {
+      floatImage.src = float;
+      floatImage.hidden = false;
+      visual?.classList.add('has-float-image');
+    } else {
+      floatImage.hidden = true;
+      floatImage.removeAttribute('src');
+      visual?.classList.remove('has-float-image');
+    }
   }
 }
 

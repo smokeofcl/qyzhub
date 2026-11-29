@@ -199,11 +199,16 @@ check(metrics.games === 6 && metrics.players === 4, 'metrics() usa count=exact')
 const session = await store.sessionExists('token-de-teste');
 check(session === true, 'sessionExists() valida expiracao');
 
-const uploadedUrl = await store.uploadAsset('img.png', new Uint8Array([1, 2, 3]), 'image/png');
-check(uploadedUrl.includes('/storage/v1/object/public/assets/uploads/img.png'), 'uploadAsset() devolve URL publica');
+const uploadedUrl = await store.uploadAsset('img.png', new Uint8Array([1, 2, 3]), 'image/png', 'dashboard');
+check(uploadedUrl.includes('/storage/v1/object/public/assets/dashboard/img.png'), 'uploadAsset() respeita a pasta e devolve URL publica');
 
 const listed = await store.listAssets('logo');
-check(listed.length === 2 && listed[0].url.includes('/public/assets/logo/logo.png'), 'listAssets() monta URL do bucket');
+check(
+  listed.length === 2
+  && listed[0].name === 'banner.png'
+  && listed[1].url.includes('/public/assets/logo/logo.png'),
+  'listAssets() ordena por nome e monta URL do bucket',
+);
 
 await store.applyConfig({ version: 1, settings, games, plans: [] });
 const applyCall = calls.filter((c) => c.url.endsWith('/rpc/apply_config')).pop();

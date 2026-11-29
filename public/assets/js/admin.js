@@ -9,13 +9,13 @@ const state = {
   events: [],
   backups: [],
   metrics: null,
+  entryUrl: '',
+  entrySnippet: '',
+  assets: { dashboard: null, float: null },
 };
 
 let csrfToken = '';
 const timers = Object.create(null);
-let saveChain = Promise.resolve();
-let pendingSaves = 0;
-let saveErrors = 0;
 let statusTimer = 0;
 
 const TAB_KEY = 'qyzhub.admin.tab';
@@ -84,32 +84,15 @@ async function api(url, options = {}) {
   return payload;
 }
 
-// Writes are serialised: a slow save cannot be overwritten by a newer one arriving out of order.
+// Escrita direta: nada espera a anterior, nada avisa que salvou.
+// Só erro aparece na faixa de status.
 function queueSave(label, task) {
-  pendingSaves += 1;
-  status(`Salvando ${label.toLowerCase()}…`);
-  saveChain = saveChain.then(async () => {
-    try {
-      await task();
-    } catch (error) {
-      saveErrors += 1;
-      status(error.message, true);
-    } finally {
-      pendingSaves -= 1;
-      if (pendingSaves === 0) {
-        if (saveErrors > 0) {
-          saveErrors = 0;
-          status('Falha ao salvar.', true);
-        } else {
-          status(`Salvo às ${currentTime()}`);
-        }
-      }
-    }
+  return Promise.resolve().then(task).catch((error) => {
+    status(error.message, true);
   });
-  return saveChain;
 }
 
-function debounce(key, fn, delay = 550) {
+function debounce(key, fn, delay = 250) {
   clearTimeout(timers[key]);
   timers[key] = setTimeout(fn, delay);
 }
@@ -144,11 +127,134 @@ function setPayload(payload) {
   state.keys = payload.keys || [];
   state.scripts = payload.scripts || [];
   state.metrics = payload.metrics || null;
+  state.entryUrl = payload.entry_url || '';
+  state.entrySnippet = payload.entry_snippet || '';
   renderAll();
+  renderEntryBlock();
 }
 
 async function bootstrap() {
   setPayload(await api('/api/admin/bootstrap'));
+  await loadHeroAssets();
+}
+
+function renderEntryBlock() {
+  const url = $('#entry-url');
+  const snippet = $('#entry-snippet');
+  const open = $('#open-entry-url');
+  if (url) url.value = state.entryUrl;
+  if (snippet) snippet.value = state.entrySnippet;
+  if (open) {
+    if (state.entryUrl) open.href = state.entryUrl;
+    else open.removeAttribute('href');
+  }
+}
+
+async function copyText(value, label) {
+  const text = String(value || '');
+  if (!text) return;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const helper = document.createElement('textarea');
+      helper.value = text;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.opacity = '0';
+      document.body.appendChild(helper);
+      helper.select();
+      document.execCommand('copy');
+      helper.remove();
+    }
+    status(`${label} copiado.`);
+  } catch {
+    status('Cópia bloqueada pelo navegador.', true);
+  }
+}
+
+function renderHeroPreview(kind) {
+  const config = {
+    dashboard: { preview: '#dashboard-preview', drop: '#dashboard-drop' },
+    float: { preview: '#float-preview', drop: '#float-drop' },
+  }[kind];
+  if (!config) return;
+  const image = $(config.preview);
+  const zone = $(config.drop);
+  if (!image || !zone) return;
+  const url = state.assets[kind];
+  if (url) {
+    image.src = url;
+    image.hidden = false;
+    zone.classList.add('has-image');
+    const copy = $('.image-drop-copy', zone);
+    if (copy) copy.hidden = true;
+  } else {
+    image.removeAttribute('src');
+    image.hidden = true;
+    zone.classList.remove('has-image');
+    const copy = $('.image-drop-copy', zone);
+    if (copy) copy.hidden = false;
+  }
+}
+
+function bindHeroUpload(kind, folder) {
+  const drop = $(`#${kind}-drop`);
+  const input = $(`#${kind}-file`);
+  if (!drop || !input) return;
+  const pick = () => input.click();
+  drop.addEventListener('click', pick);
+  drop.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      pick();
+    }
+  });
+  for (const name of ['dragenter', 'dragover']) {
+    drop.addEventListener(name, (event) => {
+      event.preventDefault();
+      drop.classList.add('is-dragover');
+    });
+  }
+  for (const name of ['dragleave', 'drop']) {
+    drop.addEventListener(name, (event) => {
+      event.preventDefault();
+      drop.classList.remove('is-dragover');
+    });
+  }
+  drop.addEventListener('drop', async (event) => {
+    const file = event.dataTransfer?.files?.[0];
+    if (file) await uploadHeroImage(file, kind, folder);
+  });
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) await uploadHeroImage(file, kind, folder);
+  });
+}
+
+async function uploadHeroImage(file, kind, folder) {
+  const drop = $(`#${kind}-drop`);
+  drop?.classList.add('is-uploading');
+  try {
+    const url = await uploadImageFile(file, folder);
+    state.assets[kind] = url;
+    renderHeroPreview(kind);
+  } catch (error) {
+    status(error.message, true);
+  } finally {
+    drop?.classList.remove('is-uploading');
+  }
+}
+
+async function loadHeroAssets() {
+  try {
+    const assets = await api('/api/assets');
+    state.assets.dashboard = assets.dashboard?.url || null;
+    state.assets.float = assets.float?.url || null;
+    renderHeroPreview('dashboard');
+    renderHeroPreview('float');
+  } catch { /* assets opcionais */ }
 }
 
 function readStats() {
@@ -273,7 +379,7 @@ function commitGame() {
 function scheduleGame() {
   const form = $('#game-form');
   if (!form.elements.id.value) return; // jogo novo é criado no blur ou no submit
-  debounce('game', commitGame, 650);
+  debounce('game', commitGame, 300);
 }
 
 function fillGameForm(game) {
@@ -327,7 +433,7 @@ function commitPlan() {
 function schedulePlan() {
   const form = $('#plan-form');
   if (!form.elements.id.value) return; // plano novo é criado no blur ou no submit
-  debounce('plan', commitPlan, 650);
+  debounce('plan', commitPlan, 300);
 }
 
 function fillPlanForm(plan) {
@@ -495,10 +601,7 @@ function loadScriptDraft() {
 }
 
 function scheduleScriptDraft() {
-  debounce('script', () => {
-    saveScriptDraft();
-    status('Rascunho salvo neste navegador.');
-  }, 700);
+  debounce('script', saveScriptDraft, 400);
 }
 
 function publishScript() {
@@ -645,14 +748,14 @@ function fileToDataUrl(file) {
   });
 }
 
-async function uploadImageFile(file) {
+async function uploadImageFile(file, folder = 'uploads') {
   if (!file) return '';
   if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw new Error('Use PNG, JPG, WEBP ou GIF.');
   if (file.size > 6 * 1024 * 1024) throw new Error('A imagem passa de 6 MB.');
   const data = await fileToDataUrl(file);
   const result = await api('/api/admin/upload', {
     method: 'POST',
-    body: JSON.stringify({ name: file.name, data }),
+    body: JSON.stringify({ name: file.name, data, folder }),
   });
   return result.url;
 }
@@ -708,7 +811,6 @@ async function handleImageFile(file, kind = 'image') {
     $('#game-form').elements[target.field].value = url;
     renderImagePreview(kind);
     scheduleGame();
-    status(`${target.label} enviada.`);
   } catch (error) {
     status(error.message, true);
   } finally {
@@ -777,6 +879,11 @@ function bindEvents() {
 
   bindScriptEditor();
   bindImageDrop();
+  bindHeroUpload('dashboard', 'dashboard');
+  bindHeroUpload('float', 'float');
+
+  $('#copy-entry-url').addEventListener('click', () => copyText(state.entryUrl, 'Link'));
+  $('#copy-entry-snippet').addEventListener('click', () => copyText(state.entrySnippet, 'Snippet'));
 
   $('#settings-form').addEventListener('input', scheduleSettings);
   $('#settings-form').addEventListener('change', scheduleSettings);
@@ -784,7 +891,6 @@ function bindEvents() {
   $('#settings-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     await commitSettings();
-    status('Conteúdo salvo.');
   });
 
   $('#game-form').addEventListener('input', scheduleGame);
@@ -798,11 +904,9 @@ function bindEvents() {
     event.preventDefault();
     await commitGame();
     fillGameForm(null);
-    status('Jogo salvo.');
   });
   $('#game-cancel').addEventListener('click', () => {
     fillGameForm(null);
-    status('Formulário limpo.');
   });
 
   $('#games-list').addEventListener('click', async (event) => {
@@ -842,11 +946,9 @@ function bindEvents() {
     event.preventDefault();
     await commitPlan();
     fillPlanForm(null);
-    status('Plano salvo.');
   });
   $('#plan-cancel').addEventListener('click', () => {
     fillPlanForm(null);
-    status('Formulário limpo.');
   });
 
   $('#plans-list').addEventListener('click', async (event) => {
@@ -925,7 +1027,6 @@ function bindEvents() {
       const result = await api(url, { method: 'POST', body: JSON.stringify(body) });
       state.keys = result.keys || [];
       renderKeys();
-      status('Key atualizada.');
     });
   });
 
@@ -937,7 +1038,6 @@ function bindEvents() {
   $('#script-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     await publishScript();
-    status('Versão publicada.');
   });
 
   $('#script-file').addEventListener('change', async (event) => {
@@ -948,7 +1048,6 @@ function bindEvents() {
     $('#script-form').elements.version.value = file.name.replace(/\.(lua|txt)$/i, '') + '-' + new Date().toISOString().slice(0, 10);
     updateScriptEditor();
     saveScriptDraft();
-    status(`Arquivo ${file.name} carregado no editor.`);
   });
 
   $('#scripts-list').addEventListener('click', async (event) => {
@@ -963,7 +1062,6 @@ function bindEvents() {
         $('#script-form').elements.activate.checked = false;
         updateScriptEditor();
         saveScriptDraft();
-        status(`Versão ${result.script.version} carregada no editor.`);
       } catch (error) {
         status(error.message, true);
       }
@@ -1031,7 +1129,6 @@ async function init() {
           loadScriptDraft();
           updateScriptEditor();
           restoreTab();
-          status('Sessão iniciada.');
         } catch (error) {
           message.textContent = error.message;
         }

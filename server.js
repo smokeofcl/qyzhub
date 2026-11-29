@@ -501,21 +501,24 @@ async function handleApi(req, res, pathname) {
   }
 
   if (pathname === '/api/assets' && method === 'GET') {
-    const [logos, banners, games, dashboards] = await Promise.all([
+    const [logos, banners, games, dashboards, floats] = await Promise.all([
       store.listAssets('logo'),
       store.listAssets('banner'),
       store.listAssets('games'),
       store.listAssets('dashboard'),
+      store.listAssets('float'),
     ]);
     return sendJson(res, 200, {
       ok: true,
-      logo: logos[0] || null,
-      banner: banners[0] || null,
-      dashboard: dashboards[0] || null,
+      logo: logos.length ? logos[logos.length - 1] : null,
+      banner: banners.length ? banners[banners.length - 1] : null,
+      dashboard: dashboards.length ? dashboards[dashboards.length - 1] : null,
+      float: floats.length ? floats[floats.length - 1] : null,
       games,
       logos,
       banners,
       dashboards,
+      floats,
     });
   }
 
@@ -647,7 +650,12 @@ async function handleApi(req, res, pathname) {
   if (!(await rateLimit(req, res, 'admin', 240, 60))) return;
 
   if (pathname === '/api/admin/bootstrap' && method === 'GET') {
-    return sendJson(res, 200, { ok: true, ...(await store.adminPayload()) });
+    return sendJson(res, 200, {
+      ok: true,
+      ...(await store.adminPayload()),
+      entry_url: RAW_SCRIPT_URL || `${PUBLIC_BASE_URL}/qyzhub.luau`,
+      entry_snippet: entrySnippet(),
+    });
   }
 
   if (pathname === '/api/admin/upload' && method === 'POST') {
@@ -665,11 +673,16 @@ async function handleApi(req, res, pathname) {
     if (!type || !buffer.length) return sendError(res, 400, 'Imagem inválida.');
     if (buffer.length > 6 * 1024 * 1024) return sendError(res, 413, 'A imagem passa de 6 MB.');
     if (!type.test(buffer)) return sendError(res, 400, 'O conteúdo do arquivo não corresponde ao formato.');
-    const filename = `img-${Date.now()}-${sec.sha256(buffer).slice(0, 12)}${type.ext}`;
+    const ALLOWED_FOLDERS = new Set(['uploads', 'logo', 'banner', 'games', 'dashboard', 'float']);
+    const requested = String(body.folder ?? 'uploads').trim().toLowerCase();
+    const folder = ALLOWED_FOLDERS.has(requested) ? requested : 'uploads';
+    // O "~" ordena depois de qualquer nome comum: o envio mais novo vira o escolhido.
+    const prefix = folder === 'dashboard' || folder === 'float' ? '~' : '';
+    const filename = `${prefix}img-${Date.now()}-${sec.sha256(buffer).slice(0, 12)}${type.ext}`;
 
     let url;
     try {
-      url = await store.uploadAsset(filename, buffer, match[1]);
+      url = await store.uploadAsset(filename, buffer, match[1], folder);
     } catch (error) {
       return sendError(res, 502, 'Falha ao salvar a imagem.', error.message);
     }
