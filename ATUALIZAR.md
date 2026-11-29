@@ -74,7 +74,8 @@ ATUALIZAR.md
   inclusive no recém-publicado, com campo preenchido, snippet visível e os
   botões **Copiar link**, **Copiar snippet** e **Abrir raw**.
 - Snippet copiado: `loadstring(game:HttpGet("URL"))()`.
-- Se `entry_url` não vier na resposta, o painel usa `${location.origin}/qyzhub.luau`.
+- O link sempre aponta para `https://qyzhub.vercel.app/qyzhub.luau` — o bootstrap
+  servido pelo próprio host. Links de repo privado devolviam 404.
 
 **Site**
 

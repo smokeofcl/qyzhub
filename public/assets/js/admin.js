@@ -539,8 +539,8 @@ function renderScripts() {
     list.innerHTML = '<div class="list-card">Nenhuma versão publicada.</div>';
     return;
   }
-  // Mesmo sem entry_url na resposta, o bootstrap sempre existe neste host.
-  const rawUrl = state.entryUrl || `${location.origin}/qyzhub.luau`;
+  // O bootstrap e servido por este host. Links de repo privado devolvem 404.
+  const rawUrl = `${location.origin}/qyzhub.luau`;
   const snippet = `loadstring(game:HttpGet("${rawUrl}"))()`;
   list.innerHTML = state.scripts.map((script) => `
     <article class="list-card ${script.active ? '' : 'inactive'}" data-script-card="${script.id}">

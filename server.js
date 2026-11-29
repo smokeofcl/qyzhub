@@ -38,7 +38,6 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 const FORCE_HTTPS = process.env.FORCE_HTTPS === 'true';
 const LOADER_MESSAGE = 'QyzHub disponível a todo Roblox';
 const BOOTSTRAP_DIR = path.join(store.PROJECT_ROOT, 'bootstrap');
-const RAW_SCRIPT_URL = (process.env.RAW_SCRIPT_URL || '').trim();
 const ON_VERCEL = Boolean(process.env.VERCEL);
 
 const PUBLIC_DIR = path.join(store.PROJECT_ROOT, 'public');
@@ -427,9 +426,13 @@ function bootstrapSource() {
     .replace('https://qyzhub.vercel.app/api/loader/validate', target);
 }
 
+function entryUrl() {
+  // O bootstrap serve neste host; um RAW_SCRIPT_URL de repo privado devolve 404.
+  return `${PUBLIC_BASE_URL}/qyzhub.luau`;
+}
+
 function entrySnippet() {
-  if (RAW_SCRIPT_URL) return `loadstring(game:HttpGet("${RAW_SCRIPT_URL}"))()`;
-  return `loadstring(game:HttpGet("${PUBLIC_BASE_URL}/qyzhub.luau"))()`;
+  return `loadstring(game:HttpGet("${entryUrl()}"))()`;
 }
 
 function serveStatic(req, res, pathname) {
@@ -500,7 +503,7 @@ async function handleApi(req, res, pathname) {
       ...payload,
       loader_url: loaderUrl,
       loader_snippet: loaderSnippet,
-      entry_url: RAW_SCRIPT_URL || `${PUBLIC_BASE_URL}/qyzhub.luau`,
+      entry_url: entryUrl(),
       entry_snippet: entrySnippet(),
     });
   }
@@ -658,7 +661,7 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, {
       ok: true,
       ...(await store.adminPayload()),
-      entry_url: RAW_SCRIPT_URL || `${PUBLIC_BASE_URL}/qyzhub.luau`,
+      entry_url: entryUrl(),
       entry_snippet: entrySnippet(),
     });
   }
