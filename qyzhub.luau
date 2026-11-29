@@ -7,7 +7,7 @@
 --   loadstring(game:HttpGet("https://raw.githubusercontent.com/smokeofcl/qyzhub/refs/heads/main/qyzhub.luau"))()
 
 local CONFIG = {
-    api = "__QYZHUB_API__",
+    api = "https://qyzhub.vercel.app/api/loader/validate",
     message = "QyzHub disponivel a todo Roblox",
     key_file = "qyzhub.key",
     title = "QyzHub",

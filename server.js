@@ -419,7 +419,12 @@ function bootstrapSource() {
     if (!fs.existsSync(file)) return null;
     source = fs.readFileSync(file, 'utf8');
   }
-  return source.replace('__QYZHUB_API__', `${PUBLIC_BASE_URL}/api/loader/validate`);
+  const target = `${PUBLIC_BASE_URL}/api/loader/validate`;
+  // O arquivo versionado ja traz a URL de producao para o raw do GitHub funcionar;
+  // aqui trocamos pelo host deste deploy (local ou outro dominio).
+  return source
+    .replace('__QYZHUB_API__', target)
+    .replace('https://qyzhub.vercel.app/api/loader/validate', target);
 }
 
 function entrySnippet() {
