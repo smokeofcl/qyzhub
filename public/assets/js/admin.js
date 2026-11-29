@@ -539,8 +539,9 @@ function renderScripts() {
     list.innerHTML = '<div class="list-card">Nenhuma versão publicada.</div>';
     return;
   }
-  const rawUrl = state.entryUrl || '';
-  const rawTarget = state.scripts.find((script) => script.active) || state.scripts[0];
+  // Mesmo sem entry_url na resposta, o bootstrap sempre existe neste host.
+  const rawUrl = state.entryUrl || `${location.origin}/qyzhub.luau`;
+  const snippet = `loadstring(game:HttpGet("${rawUrl}"))()`;
   list.innerHTML = state.scripts.map((script) => `
     <article class="list-card ${script.active ? '' : 'inactive'}" data-script-card="${script.id}">
       <div class="list-top">
@@ -548,15 +549,19 @@ function renderScripts() {
         <span class="status-pill ${script.active ? 'ok' : 'bad'}">${script.active ? 'ativo' : 'arquivado'}</span>
       </div>
       <p class="list-meta">${script.size.toLocaleString('pt-BR')} caracteres · ${formatDate(script.created_at)}</p>
-      ${script.id === rawTarget?.id && rawUrl ? `
+      ${rawUrl ? `
         <div class="raw-block">
           <span class="raw-label">Link público (raw)</span>
           <div class="raw-row">
             <input class="mono-field" data-raw-url value="${escapeHtml(rawUrl)}" readonly aria-label="Link raw do script">
             <button class="mini-button" type="button" data-copy-raw="url">Copiar link</button>
             <button class="mini-button" type="button" data-copy-raw="snippet">Copiar snippet</button>
+            <a class="mini-button" data-raw-open href="${escapeHtml(rawUrl)}" target="_blank" rel="noopener">Abrir raw</a>
           </div>
-          <p class="raw-hint">Entrega o bootstrap, não o código. O script real só sai com key válida.</p>
+          <label class="raw-snippet-label">Snippet pronto
+            <textarea class="mono-field" data-raw-snippet rows="2" readonly spellcheck="false">${escapeHtml(snippet)}</textarea>
+          </label>
+          <p class="raw-hint">Cole este snippet no executor. Ele entrega o bootstrap; o código do hub só sai com key válida.</p>
         </div>
       ` : ''}
       <div class="list-actions">
@@ -1052,7 +1057,7 @@ function bindEvents() {
     if (copy) {
       const card = copy.closest('[data-script-card]');
       const url = card?.querySelector('[data-raw-url]')?.value || '';
-      const snippet = `loadstring(game:HttpGet("${url}"))()`;
+      const snippet = card?.querySelector('[data-raw-snippet]')?.value || `loadstring(game:HttpGet("${url}"))()`;
       copyText(copy.dataset.copyRaw === 'snippet' ? snippet : url, copy.dataset.copyRaw === 'snippet' ? 'Snippet' : 'Link');
       return;
     }
