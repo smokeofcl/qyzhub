@@ -41,17 +41,16 @@ git push --force -u origin main
 Só estes mudaram. Se for subir manualmente, são eles:
 
 ```
-server.js
-lib/store-sqlite.js
-lib/store-supabase.js
+api/bootstrap-data.js
+bootstrap/qyzhub.luau
 public/admin.html
-public/index.html
 public/assets/css/admin.css
-public/assets/css/site.css
 public/assets/js/admin.js
-public/assets/js/site.js
-test/supabase-contract.mjs
+server.js
+sql/schema.sql
+qyzhub.luau
 ATUALIZAR.md
+DEPLOY.md
 ```
 
 ---
@@ -60,13 +59,33 @@ ATUALIZAR.md
 
 **Painel → Geral**
 
-- Nova seção **Imagens do topo**, com dois campos de clique/arraste:
-  - **Imagem do dashboard** — substitui o painel desenhado no hero.
-  - **Painel flutuante** — card pequeno e inclinado sobreposto ao dashboard.
-- Upload direto na pasta certa do Supabase Storage (`dashboard/` e `float/`).
-  A imagem mais nova sempre vence a anterior.
-- Removidas as mensagens de autosave. Só erro aparece na faixa de status.
-- Ações de excluir, ativar/desativar e renovar key agora rodam na hora, sem fila.
+- **Logo do site** ao lado do dashboard e do painel flutuante. A logo enviada
+  aparece no cabeçalho do próprio painel e no site.
+- Envio por clique ou arraste em `logo/`, `dashboard/` e `float/`. A imagem mais
+  nova sempre vence a anterior.
+- No hover das áreas de imagem, `png,jpg` fica alinhado à direita. A prévia
+  aparece fora da área, sem preenchimento automático dentro do hover.
+
+**Painel → Jogos**
+
+- Textos, estatísticas e jogos continuam gravando sozinhos, sem aviso visível.
+
+**Painel → Planos**
+
+- Ordem dos campos: `Nome`, `Duração [dias - lifetime]`, `Preço`,
+  `Itens incluídos`, `posição`, `[destaque]`, `[ativo]`.
+- `lifetime` virou duração válida em planos, keys e renovação.
+- Sem gravação automática: o que estiver no formulário só é enviado ao clicar
+  em **Salvar**.
+
+**Painel → Keys**
+
+- Ordem dos campos: `Nome`, `Plano`, duração derivada do plano, `quantidade`,
+  `vinculação [livre ou ID do Roblox]`, `observação`.
+- Área de imagem ao lado do **Nome**, com o mesmo clique/arraste das outras
+  áreas. A imagem vai junto da key e aparece no card da lista.
+- Busca por nome, key ou observação.
+- Sem gravação automática: a key só é criada ao clicar em **Gerar keys**.
 
 **Painel → Script**
 
@@ -77,10 +96,13 @@ ATUALIZAR.md
 - O link sempre aponta para `https://qyzhub.vercel.app/qyzhub.luau` — o bootstrap
   servido pelo próprio host. Links de repo privado devolviam 404.
 
-**Site**
+**Bootstrap Roblox**
 
-- O painel flutuante é renderizado sobre o dashboard quando existe imagem em
-  `float/`.
+- Fonte um pouco maior na tela de key.
+- Logo do painel em `rbxassetid://119118104035779`, ao lado do título e do
+  campo de key.
+- Snippet de entrada no próprio host:
+  `loadstring(game:HttpGet("https://qyzhub.vercel.app/qyzhub.luau"))()`.
 
 ---
 
@@ -88,7 +110,8 @@ ATUALIZAR.md
 
 1. Abra `https://qyzhub.vercel.app/api/health` → `"store":"supabase"`.
 2. Abra `/admin` e entre com a senha do `ADMIN_PASSWORD`.
-3. Aba **Geral** → envie a imagem do dashboard e a do painel flutuante.
+3. Aba **Geral** → confira a logo do site; envie dashboard e painel flutuante
+   se ainda não tiver enviado.
 4. Aba **Script** → confira o link raw e o snippet.
 5. Abra o site com Ctrl+F5.
 
@@ -98,5 +121,5 @@ ATUALIZAR.md
 
 Aba **Script** → cole o código → **Publicar versão** com **Ativar** marcado.
 O código vai para o banco (`script_versions`), não para o GitHub.
-O raw do GitHub entrega só o bootstrap; o script real só sai por
+O bootstrap entrega só o carregador; o script real só sai por
 `/api/loader/validate` com key válida.

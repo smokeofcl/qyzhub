@@ -215,7 +215,6 @@ textarea { resize: vertical; line-height: 1.55; }
 .switch input:checked + .switch-track::after { transform: translateX(20px); background: #060606; }
 .switch input:focus-visible + .switch-track { outline: 2px solid #ffffff; outline-offset: 3px; }
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.autosave-hint { color: var(--admin-muted-2); font-size: 11px; }
 .file-button { cursor: pointer; }
 .button-ghost { color: var(--admin-muted); border-color: var(--admin-line); background: transparent; }
 .button-ghost:hover { background: rgba(255, 255, 255, 0.06); color: #ffffff; }
@@ -290,6 +289,11 @@ textarea { resize: vertical; line-height: 1.55; }
   .list-card, .side-tab, .mini-button { transition-property: border-color, color; transform: none !important; }
 }
 
+@media (max-width: 1100px) {
+  .raw-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .raw-row a { grid-column: 2 / -1; }
+}
+
 @media (max-width: 900px) {
   .admin-shell { grid-template-columns: 1fr; gap: 20px; }
   .admin-sidebar {
@@ -317,6 +321,9 @@ textarea { resize: vertical; line-height: 1.55; }
   .stats-editor { grid-template-columns: 1fr 1fr 36px; }
   .form-section { grid-template-columns: 1fr; padding: 16px; }
   .form-actions .button { width: 100%; }
+  .key-name-row { grid-template-columns: 1fr; }
+  .image-drop-copy { display: grid; gap: 4px; justify-items: start; }
+  .image-drop-copy span { margin-left: 0; }
 }
 
 /* --- Formas: botões e campos sempre arredondados --- */
@@ -361,10 +368,29 @@ select { border-radius: 14px; }
   display: block;
   border-radius: 12px;
 }
-.image-drop-copy { display: grid; gap: 6px; text-align: center; }
+.image-drop-copy { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
 .image-drop-copy strong { font-size: 13px; color: #ffffff; }
-.image-drop-copy span { font-size: 11px; color: var(--admin-muted-2); }
+.image-drop-copy span { margin-left: auto; font-size: 11px; color: var(--admin-muted-2); white-space: nowrap; }
 .image-drop.has-image { border-style: solid; border-color: var(--admin-line); padding: 8px; min-height: 0; }
+.image-preview {
+  margin-top: 8px;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border: 1px solid var(--admin-line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.image-preview img { max-width: 100%; max-height: 180px; object-fit: contain; display: block; border-radius: 10px; }
+.flag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.key-name-row { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 10px; align-items: end; }
+.key-image-field .image-drop { min-height: 74px; padding: 12px; margin-top: 7px; }
+.key-image-field .image-drop-copy { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.key-image-field .image-drop-copy span { margin-left: auto; font-size: 10px; }
+.key-image-field .mini-button { margin-top: 8px; width: 100%; }
+.key-image-preview img { max-height: 120px; }
+.key-thumb { width: 100%; max-width: 140px; max-height: 140px; object-fit: contain; margin-top: 10px; border-radius: 12px; }
+.admin-split > * { min-width: 0; }
 
 /* --- Editor de código (tema escuro tipo VS Code) --- */
 .code-editor {

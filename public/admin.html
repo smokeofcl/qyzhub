@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/site.css?v=20261129d">
-  <link rel="stylesheet" href="/assets/css/admin.css?v=20261129d">
+  <link rel="stylesheet" href="/assets/css/site.css?v=20261129f">
+  <link rel="stylesheet" href="/assets/css/admin.css?v=20261129f">
 </head>
 <body class="admin-body m-enter">
   <a class="skip-link" href="#admin-main">Pular para o painel</a>
@@ -69,11 +69,11 @@
           <div>
             <p class="eyebrow">CONTEÚDO</p>
             <h2 id="geral-title">Textos da home</h2>
-            <p class="panel-sub">Cada alteração é gravada automaticamente.</p>
+            <p class="panel-sub">Textos, estatísticas e imagens exibidas na home.</p>
           </div>
         </div>
 
-        <form id="settings-form" class="form-grid surface" data-autosave>
+        <form id="settings-form" class="form-grid surface">
           <label class="field full">Eyebrow<input name="home_eyebrow" maxlength="120"></label>
           <label class="field full">Título<input name="home_title" maxlength="240"></label>
           <label class="field full">Descrição<textarea name="home_description" rows="4"></textarea></label>
@@ -93,40 +93,57 @@
           <label class="field full">Rodapé<input name="footer_text" maxlength="300"></label>
 
           <div class="form-actions full">
-            <button class="button button-secondary" type="submit">Salvar agora</button>
+            <button class="button button-secondary" type="submit">Salvar</button>
           </div>
         </form>
 
         <section class="surface hero-assets">
           <div class="card-head">
-            <h3>Imagens do topo</h3>
-            <span class="card-kicker">upload direto</span>
+            <h3>Imagens do site</h3>
+            <span class="card-kicker">home</span>
           </div>
           <div class="asset-grid">
             <div class="field">
+              <span>Logo do site</span>
+              <div class="image-drop" id="logo-drop" role="button" tabindex="0" aria-label="Clique ou arraste a logo do site">
+                <div class="image-drop-copy">
+                  <strong>Clique ou arraste a logo</strong>
+                  <span>png,jpg</span>
+                </div>
+              </div>
+              <div class="image-preview" id="logo-preview-box" hidden>
+                <img id="logo-preview" alt="Prévia da logo do site">
+              </div>
+              <input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+            </div>
+            <div class="field">
               <span>Imagem do dashboard</span>
               <div class="image-drop" id="dashboard-drop" role="button" tabindex="0" aria-label="Clique ou arraste a imagem do dashboard">
-                <img id="dashboard-preview" alt="Prévia do dashboard" hidden>
                 <div class="image-drop-copy">
                   <strong>Clique ou arraste a imagem</strong>
-                  <span>Aparece no lugar do painel desenhado</span>
+                  <span>png,jpg</span>
                 </div>
+              </div>
+              <div class="image-preview" id="dashboard-preview-box" hidden>
+                <img id="dashboard-preview" alt="Prévia do dashboard">
               </div>
               <input id="dashboard-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
             </div>
             <div class="field">
               <span>Painel flutuante</span>
               <div class="image-drop" id="float-drop" role="button" tabindex="0" aria-label="Clique ou arraste a imagem do painel flutuante">
-                <img id="float-preview" alt="Prévia do painel flutuante" hidden>
                 <div class="image-drop-copy">
                   <strong>Clique ou arraste a imagem</strong>
-                  <span>Card pequeno e inclinado sobre o dashboard</span>
+                  <span>png,jpg</span>
                 </div>
+              </div>
+              <div class="image-preview" id="float-preview-box" hidden>
+                <img id="float-preview" alt="Prévia do painel flutuante">
               </div>
               <input id="float-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
             </div>
           </div>
-          <p class="field-hint">PNG, JPG, WEBP ou GIF até 6 MB. Enviar uma nova imagem substitui a anterior.</p>
+          <p class="field-hint">PNG, JPG, WEBP ou GIF até 6 MB. Enviar outra imagem substitui a anterior.</p>
         </section>
       </section>
 
@@ -135,14 +152,14 @@
           <div>
             <p class="eyebrow">VITRINE</p>
             <h2 id="jogos-title">Jogos</h2>
-            <p class="panel-sub">Novo jogo é criado ao preencher o título. Edições seguintes gravam sozinhas.</p>
+            <p class="panel-sub">Cadastre e edite os cards exibidos na home.</p>
           </div>
         </div>
         <div class="admin-split">
-          <form id="game-form" class="form-card surface" data-autosave>
+          <form id="game-form" class="form-card surface">
             <div class="card-head">
               <h3 id="game-form-title">Novo jogo</h3>
-              <span class="card-kicker">autosave</span>
+              <span class="card-kicker">vitrine</span>
             </div>
             <input type="hidden" name="id">
             <label class="field">Título<input name="title" maxlength="120" placeholder="Nome do jogo"></label>
@@ -150,11 +167,13 @@
             <div class="field full">
               <span>Imagem do jogo</span>
               <div class="image-drop" id="game-image-drop" role="button" tabindex="0" aria-label="Clique ou arraste uma imagem para o jogo">
-                <img id="game-image-preview" alt="Prévia da imagem do jogo" hidden>
                 <div class="image-drop-copy">
-                  <strong>Clique ou arraste uma imagem</strong>
-                  <span>PNG, JPG, WEBP ou GIF até 6 MB</span>
+                  <strong>Clique ou arraste a imagem</strong>
+                  <span>png,jpg</span>
                 </div>
+              </div>
+              <div class="image-preview" id="game-image-preview-box" hidden>
+                <img id="game-image-preview" alt="Prévia da imagem do jogo">
               </div>
               <input type="hidden" name="image_url">
               <input id="game-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
@@ -169,11 +188,13 @@
               <div class="field full">
                 <span>Logo do jogo no modal</span>
                 <div class="image-drop" id="game-logo-drop" role="button" tabindex="0" aria-label="Clique ou arraste a logo do jogo">
-                  <img id="game-logo-preview" alt="Prévia da logo do jogo" hidden>
                   <div class="image-drop-copy">
                     <strong>Clique ou arraste a logo</strong>
-                    <span>PNG, JPG, WEBP ou GIF até 6 MB</span>
+                    <span>png,jpg</span>
                   </div>
+                </div>
+                <div class="image-preview" id="game-logo-preview-box" hidden>
+                  <img id="game-logo-preview" alt="Prévia da logo do jogo">
                 </div>
                 <input type="hidden" name="logo_url">
                 <input id="game-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
@@ -194,7 +215,7 @@
               <span>Ativo</span>
             </label>
             <div class="form-actions">
-              <button class="button button-secondary" type="submit">Salvar agora</button>
+              <button class="button button-secondary" type="submit">Salvar</button>
               <button class="button button-ghost" id="game-cancel" type="button">Limpar</button>
             </div>
           </form>
@@ -207,33 +228,35 @@
           <div>
             <p class="eyebrow">VENDAS</p>
             <h2 id="planos-title">Planos</h2>
-            <p class="panel-sub">Preços, duração e benefícios são persistidos automaticamente.</p>
+            <p class="panel-sub">Nome, duração, preço, itens e estado de cada plano.</p>
           </div>
         </div>
         <div class="admin-split">
-          <form id="plan-form" class="form-card surface" data-autosave>
+          <form id="plan-form" class="form-card surface">
             <div class="card-head">
               <h3 id="plan-form-title">Novo plano</h3>
-              <span class="card-kicker">autosave</span>
+              <span class="card-kicker">vendas</span>
             </div>
             <input type="hidden" name="id">
             <label class="field">Nome<input name="name" maxlength="120" placeholder="30 dias"></label>
-            <label class="field">Duração (dias)<input name="duration_days" type="number" min="1" max="3650" value="30"></label>
+            <label class="field">Duração [dias - lifetime]<input name="duration_days" type="text" value="30" placeholder="30 ou lifetime" spellcheck="false"></label>
             <label class="field">Preço (R$)<input name="price" type="number" min="0" step="0.01" value="39.90"></label>
             <label class="field">Itens incluídos (um por linha)<textarea name="features" rows="5"></textarea></label>
             <label class="field">Posição<input name="position" type="number" min="0" max="9999" value="999"></label>
-            <label class="switch">
-              <input name="highlight" type="checkbox">
-              <span class="switch-track" aria-hidden="true"></span>
-              <span>Destaque</span>
-            </label>
-            <label class="switch">
-              <input name="active" type="checkbox" checked>
-              <span class="switch-track" aria-hidden="true"></span>
-              <span>Ativo</span>
-            </label>
+            <div class="flag-row">
+              <label class="switch">
+                <input name="highlight" type="checkbox">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>Destaque</span>
+              </label>
+              <label class="switch">
+                <input name="active" type="checkbox" checked>
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>Ativo</span>
+              </label>
+            </div>
             <div class="form-actions">
-              <button class="button button-secondary" type="submit">Salvar agora</button>
+              <button class="button button-secondary" type="submit">Salvar</button>
               <button class="button button-ghost" id="plan-cancel" type="button">Limpar</button>
             </div>
           </form>
@@ -246,31 +269,47 @@
           <div>
             <p class="eyebrow">LICENÇAS</p>
             <h2 id="keys-title">Keys</h2>
-            <p class="panel-sub">Geração, renovação e bloqueio são aplicados na hora.</p>
+            <p class="panel-sub">Geração, renovação e bloqueio de licenças.</p>
           </div>
         </div>
         <div class="admin-split">
           <form id="key-form" class="form-card surface">
             <div class="card-head">
               <h3>Gerar keys</h3>
-              <span class="card-kicker">ação imediata</span>
+              <span class="card-kicker">licenças</span>
+            </div>
+            <div class="key-name-row">
+              <label class="field">Nome<input name="name" maxlength="120" placeholder="Nome para facilitar a busca"></label>
+              <div class="field key-image-field">
+                <span>Imagem</span>
+                <div class="image-drop image-drop-compact" id="key-image-drop" role="button" tabindex="0" aria-label="Clique ou arraste a imagem da key">
+                  <div class="image-drop-copy">
+                    <strong>Imagem</strong>
+                    <span>png,jpg</span>
+                  </div>
+                </div>
+                <div class="image-preview key-image-preview" id="key-image-preview-box" hidden>
+                  <img id="key-image-preview" alt="Prévia da imagem da key">
+                </div>
+                <input type="hidden" name="image_url">
+                <input id="key-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                <button class="mini-button" id="key-image-clear" type="button">Remover imagem</button>
+              </div>
             </div>
             <label class="field">Plano<select name="plan_id" id="key-plan-select"></select></label>
-            <label class="field">Duração (dias)<input name="duration_days" type="number" min="1" max="3650" value="30"></label>
+            <label class="field">Duração<input name="duration_days" id="key-duration" type="text" value="30 dias" readonly></label>
             <label class="field">Quantidade<input name="quantity" type="number" min="1" max="25" value="1"></label>
-            <label class="field">Vinculação<select name="identity_mode">
+            <label class="field">Vinculação<select name="identity_mode" id="key-identity-mode">
               <option value="any">Livre</option>
-              <option value="roblox">Roblox UserId</option>
-              <option value="hwid">HWID</option>
+              <option value="roblox">ID do Roblox</option>
             </select></label>
-            <label class="field">Valor vinculado<input name="identity_value" maxlength="256" placeholder="UserId ou HWID; vazio aceita qualquer um"></label>
-            <label class="field">Limite de usos (0 = ilimitado)<input name="max_uses" type="number" min="0" max="100000" value="0"></label>
+            <label class="field" id="key-identity-value-field" hidden>ID do Roblox<input name="identity_value" maxlength="256" placeholder="Só esta pessoa poderá usar a key"></label>
             <label class="field">Observação<input name="note" maxlength="500"></label>
             <button class="button button-primary" type="submit">Gerar keys</button>
             <pre class="issued" id="issued-keys" hidden></pre>
           </form>
           <div>
-            <input id="key-search" class="search" type="search" placeholder="Buscar key ou observação" aria-label="Buscar key ou observação">
+            <input id="key-search" class="search" type="search" placeholder="Buscar por nome, key ou observação" aria-label="Buscar por nome, key ou observação">
             <div id="keys-list" class="admin-list keys-list"></div>
           </div>
         </div>
@@ -281,7 +320,7 @@
           <div>
             <p class="eyebrow">ENTREGA</p>
             <h2 id="script-title">Script do hub</h2>
-            <p class="panel-sub">O rascunho fica salvo neste navegador. Publicar cria uma versão no servidor.</p>
+            <p class="panel-sub">Escreva, importe e publique uma versão do script.</p>
           </div>
           <div class="warning-line">O conteúdo só sai pelo endpoint validado com key. Nenhuma rota pública devolve o código.</div>
         </div>
@@ -313,6 +352,6 @@
     </div>
   </main>
 
-  <script src="/assets/js/admin.js?v=20261129d"></script>
+  <script src="/assets/js/admin.js?v=20261129f"></script>
 </body>
 </html>

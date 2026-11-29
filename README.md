@@ -185,11 +185,12 @@ Formatos aceitos: `.png`, `.jpg`, `.jpeg`, `.webp`, `.svg`.
 
 ## Painel administrativo
 
-Cinco seções, sem abas Config ou Eventos: **Geral**, **Jogos**, **Planos**, **Keys** e **Script**. Não há aviso fixo de autosave no topo; o feedback aparece apenas por alguns segundos em `#admin-status` depois de cada escrita.
+Cinco seções, sem abas Config ou Eventos: **Geral**, **Jogos**, **Planos**, **Keys** e **Script**. Não há aviso de gravação na interface; o feedback aparece apenas por alguns segundos em `#admin-status` quando há erro.
 
-- Geral: textos, estatísticas e contato; cada `input` dispara gravação debounced no SQLite. Os rótulos salvos são os exibidos na home. `Jogos Ativos` e `Jogadores Registrados` são calculados ao vivo: o primeiro conta jogos ativos, o segundo conta todas as keys em `license_keys`. No painel esses dois campos aparecem como somente leitura; `Suporte 24/7h` fica `24/7`.
-- Jogos e Planos: novo registro é criado ao sair do campo de título/nome ou ao enviar o formulário; edições subsequentes gravam sozinhas.
-- Keys: geração, renovação, banimento e exclusão são imediatos.
+- Geral: textos, estatísticas, contato e logo do site; cada `input` dispara gravação debounced no SQLite. Os rótulos salvos são os exibidos na home. `Jogos Ativos` e `Jogadores Registrados` são calculados ao vivo: o primeiro conta jogos ativos, o segundo conta todas as keys em `license_keys`. No painel esses dois campos aparecem como somente leitura; `Suporte 24/7h` fica `24/7`.
+- Jogos: novo registro é criado ao sair do campo de título ou ao enviar o formulário; edições subsequentes gravam sozinhas.
+- Planos: ordem exata dos campos — `Nome`, `Duração [dias - lifetime]`, `Preço`, `Itens incluídos`, `posição`, `[destaque]`, `[ativo]`. Só grava ao clicar em **Salvar**.
+- Keys: `Nome` para busca, `Plano`, duração derivada do plano, `quantidade`, vinculação livre/ID do Roblox e `observação`, com área de imagem ao lado do nome. Só cria ao clicar em **Gerar keys**. Renovação, banimento e exclusão são imediatos.
 - Script: editor com gutter, destaque de sintaxe Lua (paleta dark+ do VS Code), Tab de dois espaços, rascunho no `localStorage` e publicação explícita.
 - Textos e números usam `Montserrat 500`, fundo preto, superfícies `#060606` e `#0D0D0D`. Um único raio de card, um par de botões e margens iguais.
 

@@ -309,7 +309,7 @@ begin
         highlight, active, position, created_at, updated_at
       ) values (
         left(coalesce(v_plan ->> 'name', ''), 120),
-        greatest(1, least(3650, coalesce((v_plan ->> 'duration_days')::integer, 30))),
+        greatest(1, least(36500, coalesce((v_plan ->> 'duration_days')::integer, 30))),
         greatest(0, coalesce((v_plan ->> 'price_cents')::integer, 0)),
         coalesce(v_plan -> 'features', '[]'::jsonb),
         coalesce((v_plan ->> 'highlight')::boolean, false),

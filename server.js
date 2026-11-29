@@ -681,11 +681,12 @@ async function handleApi(req, res, pathname) {
     if (!type || !buffer.length) return sendError(res, 400, 'Imagem inválida.');
     if (buffer.length > 6 * 1024 * 1024) return sendError(res, 413, 'A imagem passa de 6 MB.');
     if (!type.test(buffer)) return sendError(res, 400, 'O conteúdo do arquivo não corresponde ao formato.');
-    const ALLOWED_FOLDERS = new Set(['uploads', 'logo', 'banner', 'games', 'dashboard', 'float']);
+    const ALLOWED_FOLDERS = new Set(['uploads', 'logo', 'banner', 'games', 'keys', 'dashboard', 'float']);
     const requested = String(body.folder ?? 'uploads').trim().toLowerCase();
     const folder = ALLOWED_FOLDERS.has(requested) ? requested : 'uploads';
     // O "~" ordena depois de qualquer nome comum: o envio mais novo vira o escolhido.
-    const prefix = folder === 'dashboard' || folder === 'float' ? '~' : '';
+    const SINGLETON_FOLDERS = new Set(['logo', 'banner', 'dashboard', 'float']);
+    const prefix = SINGLETON_FOLDERS.has(folder) ? '~' : '';
     const filename = `${prefix}img-${Date.now()}-${sec.sha256(buffer).slice(0, 12)}${type.ext}`;
 
     let url;
@@ -792,7 +793,7 @@ async function handleApi(req, res, pathname) {
     if (!name) return sendError(res, 400, 'Informe o nome do plano.');
     const id = await store.createPlan({
       name,
-      duration_days: sec.clampInt(body.duration_days, 1, 3650, 30),
+      duration_days: sec.clampInt(body.duration_days, 1, 36500, 30),
       price_cents: Math.max(0, Math.round(Number(body.price) * 100) || 0),
       features: JSON.parse(serializeFeatures(body.features)),
       highlight: bool(body.highlight, false),
@@ -819,7 +820,7 @@ async function handleApi(req, res, pathname) {
     if (!existing) return sendError(res, 404, 'Plano não encontrado.');
     await store.updatePlan(id, {
       name: text(body.name, existing.name || '', 120),
-      duration_days: sec.clampInt(body.duration_days, 1, 3650, Number(existing.duration_days) || 30),
+      duration_days: sec.clampInt(body.duration_days, 1, 36500, Number(existing.duration_days) || 30),
       price_cents: Math.max(0, Math.round(Number(body.price) * 100) || 0),
       features: JSON.parse(serializeFeatures(body.features)),
       highlight: bool(body.highlight, Boolean(existing.highlight)),
@@ -843,7 +844,7 @@ async function handleApi(req, res, pathname) {
     const quantity = sec.clampInt(body.quantity, 1, 25, 1);
     const planId = Number(body.plan_id) || null;
     const planDays = await store.planDuration(planId);
-    const durationDays = sec.clampInt(body.duration_days, 1, 3650, planDays || 30);
+    const durationDays = sec.clampInt(body.duration_days, 1, 36500, planDays || 30);
     const identityMode = ['any', 'roblox', 'hwid'].includes(body.identity_mode) ? body.identity_mode : 'any';
     const identityValue = text(body.identity_value, '', 256).trim();
     const note = text(body.note, '', 500);
@@ -877,7 +878,7 @@ async function handleApi(req, res, pathname) {
       } catch (error) {
         return sendError(res, 400, error.message);
       }
-      const days = sec.clampInt(body.days, 1, 3650, 30);
+      const days = sec.clampInt(body.days, 1, 36500, 30);
       await store.renewKey(id, days);
       await store.logEvent('key_renewed', `Key #${id} renovada por ${days} dia(s).`, clientIp(req));
       return sendJson(res, 200, { ok: true, keys: await store.keys() });

@@ -11,7 +11,7 @@ const state = {
   metrics: null,
   entryUrl: '',
   entrySnippet: '',
-  assets: { dashboard: null, float: null },
+  assets: { logo: null, dashboard: null, float: null },
 };
 
 let csrfToken = '';
@@ -49,6 +49,44 @@ function currentTime() {
 function money(cents) {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
     .format(Number(cents || 0) / 100);
+}
+
+const LIFETIME_DAYS = 36500;
+
+function parseDuration(value) {
+  const raw = String(value ?? '').trim().toLowerCase();
+  if (/^(lifetime|vitalicio|vitalício|eterno)$/.test(raw)) return LIFETIME_DAYS;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 1) return 30;
+  return Math.min(LIFETIME_DAYS, Math.max(1, Math.round(parsed)));
+}
+
+function formatDuration(days) {
+  const value = Number(days) || 0;
+  return value >= LIFETIME_DAYS ? 'lifetime' : `${value} dias`;
+}
+
+const KEY_IMAGE_MARKER = ' :: img=';
+
+function splitKeyNote(note) {
+  let raw = String(note ?? '');
+  let imageUrl = '';
+  const imageAt = raw.lastIndexOf(KEY_IMAGE_MARKER);
+  if (imageAt >= 0) {
+    imageUrl = raw.slice(imageAt + KEY_IMAGE_MARKER.length);
+    raw = raw.slice(0, imageAt);
+  }
+  const marker = ' :: ';
+  const at = raw.indexOf(marker);
+  if (at < 0) return { name: '', observation: raw, imageUrl };
+  return { name: raw.slice(0, at), observation: raw.slice(at + marker.length), imageUrl };
+}
+
+function joinKeyNote(name, observation, imageUrl = '') {
+  let value = `${String(name || '').trim()} :: ${String(observation || '').trim()}`;
+  const image = String(imageUrl || '').trim();
+  if (image) value += `${KEY_IMAGE_MARKER}${image}`;
+  return value;
 }
 
 function status(message, error = false) {
@@ -160,29 +198,44 @@ async function copyText(value, label) {
   }
 }
 
-function renderHeroPreview(kind) {
-  const config = {
-    dashboard: { preview: '#dashboard-preview', drop: '#dashboard-drop' },
-    float: { preview: '#float-preview', drop: '#float-drop' },
-  }[kind];
-  if (!config) return;
-  const image = $(config.preview);
-  const zone = $(config.drop);
-  if (!image || !zone) return;
-  const url = state.assets[kind];
+function applyBrandLogo(url) {
+  const image = $('#admin-brand-logo');
+  if (!image) return;
   if (url) {
     image.src = url;
     image.hidden = false;
-    zone.classList.add('has-image');
-    const copy = $('.image-drop-copy', zone);
-    if (copy) copy.hidden = true;
+    const mark = image.parentElement?.querySelector('.brand-mark');
+    if (mark) mark.hidden = true;
   } else {
     image.removeAttribute('src');
     image.hidden = true;
-    zone.classList.remove('has-image');
-    const copy = $('.image-drop-copy', zone);
-    if (copy) copy.hidden = false;
+    const mark = image.parentElement?.querySelector('.brand-mark');
+    if (mark) mark.hidden = false;
   }
+}
+
+function renderHeroPreview(kind) {
+  const config = {
+    logo: { preview: '#logo-preview', box: '#logo-preview-box', drop: '#logo-drop' },
+    dashboard: { preview: '#dashboard-preview', box: '#dashboard-preview-box', drop: '#dashboard-drop' },
+    float: { preview: '#float-preview', box: '#float-preview-box', drop: '#float-drop' },
+  }[kind];
+  if (!config) return;
+  const image = $(config.preview);
+  const box = $(config.box);
+  const zone = $(config.drop);
+  if (!image || !box || !zone) return;
+  const url = state.assets[kind];
+  if (url) {
+    image.src = url;
+    box.hidden = false;
+    zone.classList.add('has-image');
+  } else {
+    image.removeAttribute('src');
+    box.hidden = true;
+    zone.classList.remove('has-image');
+  }
+  if (kind === 'logo') applyBrandLogo(url);
 }
 
 function bindHeroUpload(kind, folder) {
@@ -237,8 +290,10 @@ async function uploadHeroImage(file, kind, folder) {
 async function loadHeroAssets() {
   try {
     const assets = await api('/api/assets');
+    state.assets.logo = assets.logo?.url || null;
     state.assets.dashboard = assets.dashboard?.url || null;
     state.assets.float = assets.float?.url || null;
+    renderHeroPreview('logo');
     renderHeroPreview('dashboard');
     renderHeroPreview('float');
   } catch { /* assets opcionais */ }
@@ -391,7 +446,7 @@ function fillGameForm(game) {
 function planPayload(form) {
   return {
     name: form.elements.name.value,
-    duration_days: Number(form.elements.duration_days.value),
+    duration_days: parseDuration(form.elements.duration_days.value),
     price: Number(form.elements.price.value),
     features: form.elements.features.value,
     position: Number(form.elements.position.value),
@@ -401,7 +456,6 @@ function planPayload(form) {
 }
 
 function commitPlan() {
-  flushTimer('plan');
   return queueSave('Planos', async () => {
     const form = $('#plan-form');
     const id = form.elements.id.value;
@@ -417,24 +471,17 @@ function commitPlan() {
   });
 }
 
-function schedulePlan() {
-  const form = $('#plan-form');
-  if (!form.elements.id.value) return; // plano novo é criado no blur ou no submit
-  debounce('plan', commitPlan, 300);
-}
-
 function fillPlanForm(plan) {
   const form = $('#plan-form');
   $('#plan-form-title').textContent = plan ? `Editar: ${plan.name}` : 'Novo plano';
   form.elements.id.value = plan?.id || '';
   form.elements.name.value = plan?.name || '';
-  form.elements.duration_days.value = plan?.duration_days || 30;
+  form.elements.duration_days.value = formatDuration(plan?.duration_days || 30);
   form.elements.price.value = plan ? (Number(plan.price_cents) / 100).toFixed(2) : '39.90';
   form.elements.features.value = (plan?.features || []).join('\n');
   form.elements.position.value = plan?.position ?? 999;
   form.elements.highlight.checked = plan ? Boolean(plan.highlight) : false;
   form.elements.active.checked = plan ? Boolean(plan.active) : true;
-  flushTimer('plan');
 }
 
 function renderGames() {
@@ -469,7 +516,7 @@ function renderPlans() {
   const selected = select.value;
   select.innerHTML = '<option value="">Sem plano</option>' + state.plans
     .filter((plan) => plan.active)
-    .map((plan) => `<option value="${plan.id}">${escapeHtml(plan.name)} · ${money(plan.price_cents)}</option>`)
+    .map((plan) => `<option value="${plan.id}">${escapeHtml(plan.name)} · ${formatDuration(plan.duration_days)} · ${money(plan.price_cents)}</option>`)
     .join('');
   if (selected) select.value = selected;
 
@@ -486,7 +533,7 @@ function renderPlans() {
           ${plan.highlight ? '<span class="status-pill ok">destaque</span>' : ''}
         </span>
       </div>
-      <p class="list-meta">${money(plan.price_cents)} · ${plan.duration_days} dias · posição ${plan.position}</p>
+      <p class="list-meta">${money(plan.price_cents)} · ${formatDuration(plan.duration_days)} · posição ${plan.position}</p>
       <p class="list-meta">Itens: ${escapeHtml((plan.features || []).join(' | ') || '—')}</p>
       <div class="list-actions">
         <button class="mini-button" type="button" data-plan-edit="${plan.id}">Editar</button>
@@ -500,7 +547,8 @@ function renderPlans() {
 function keyVisible(key) {
   const term = ($('#key-search').value || '').trim().toLowerCase();
   if (!term) return true;
-  return [key.key_code, key.note, key.identity_value, key.plan_name]
+  const note = splitKeyNote(key.note);
+  return [note.name, note.observation, key.key_code, key.note, key.identity_value, key.plan_name]
     .some((value) => String(value || '').toLowerCase().includes(term));
 }
 
@@ -513,16 +561,21 @@ function renderKeys() {
   }
   list.innerHTML = filtered.map((key) => {
     const expired = new Date(key.expires_at).getTime() <= Date.now();
+    const parsed = splitKeyNote(key.note);
+    const image = /^(https?:\/\/|\/assets\/)/i.test(parsed.imageUrl)
+      ? `<img class="key-thumb" src="${escapeHtml(parsed.imageUrl)}" alt="Imagem da key">`
+      : '';
     return `
       <article class="list-card ${key.banned ? 'inactive' : ''}">
         <div class="list-top">
           <strong>${escapeHtml(key.key_code)}</strong>
           <span class="status-pill ${key.banned || expired ? 'bad' : 'ok'}">${key.banned ? 'banida' : expired ? 'expirada' : 'ativa'}</span>
         </div>
-        <p class="list-meta">#${key.id} · ${escapeHtml(key.plan_name || 'sem plano')} · ${key.duration_days} dias</p>
+        ${image}
+        <p class="list-meta">#${key.id} · ${escapeHtml(parsed.name || 'sem nome')} · ${escapeHtml(key.plan_name || 'sem plano')} · ${formatDuration(key.duration_days)}</p>
         <p class="list-meta">Validade: ${formatDate(key.expires_at)} · Usos: ${key.uses}${key.max_uses ? `/${key.max_uses}` : ''}</p>
         <p class="list-meta">Vinculação: ${escapeHtml(key.identity_mode)} ${key.identity_value ? `· ${escapeHtml(key.identity_value)}` : ''}</p>
-        <p class="list-meta">Obs.: ${escapeHtml(key.note || '—')} · Criada em ${formatDate(key.created_at)}</p>
+        <p class="list-meta">Obs.: ${escapeHtml(parsed.observation || '—')} · Criada em ${formatDate(key.created_at)}</p>
         <div class="list-actions">
           <button class="mini-button" type="button" data-key-renew="${key.id}">+7 dias</button>
           <button class="mini-button" type="button" data-key-ban="${key.id}" data-banned="${key.banned ? 'false' : 'true'}">${key.banned ? 'Desbanir' : 'Banir'}</button>
@@ -870,6 +923,80 @@ function bindImageDrop() {
   }
 }
 
+function renderKeyImagePreview() {
+  const form = $('#key-form');
+  const zone = $('#key-image-drop');
+  const box = $('#key-image-preview-box');
+  const image = $('#key-image-preview');
+  if (!form || !zone || !box || !image) return;
+  const url = form.elements.image_url.value.trim();
+  if (url) {
+    image.src = url;
+    box.hidden = false;
+    zone.classList.add('has-image');
+  } else {
+    image.removeAttribute('src');
+    box.hidden = true;
+    zone.classList.remove('has-image');
+  }
+}
+
+async function handleKeyImageFile(file) {
+  const zone = $('#key-image-drop');
+  if (!file || !zone) return;
+  zone.classList.add('is-uploading');
+  try {
+    const url = await uploadImageFile(file, 'keys');
+    $('#key-form').elements.image_url.value = url;
+    renderKeyImagePreview();
+  } catch (error) {
+    status(error.message, true);
+  } finally {
+    zone.classList.remove('is-uploading');
+  }
+}
+
+function bindKeyImageDrop() {
+  const form = $('#key-form');
+  const zone = $('#key-image-drop');
+  const input = $('#key-image-file');
+  const clear = $('#key-image-clear');
+  if (!form || !zone || !input) return;
+  const pick = () => input.click();
+  zone.addEventListener('click', pick);
+  zone.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      pick();
+    }
+  });
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) await handleKeyImageFile(file);
+  });
+  for (const name of ['dragenter', 'dragover']) {
+    zone.addEventListener(name, (event) => {
+      event.preventDefault();
+      zone.classList.add('is-dragover');
+    });
+  }
+  for (const name of ['dragleave', 'drop']) {
+    zone.addEventListener(name, (event) => {
+      event.preventDefault();
+      zone.classList.remove('is-dragover');
+    });
+  }
+  zone.addEventListener('drop', async (event) => {
+    const file = event.dataTransfer?.files?.[0];
+    if (file) await handleKeyImageFile(file);
+  });
+  clear?.addEventListener('click', () => {
+    form.elements.image_url.value = '';
+    renderKeyImagePreview();
+  });
+}
+
 function bindEvents() {
   $$('.side-tab').forEach((button) => {
     button.addEventListener('click', () => showTab(button.dataset.tab));
@@ -884,6 +1011,8 @@ function bindEvents() {
 
   bindScriptEditor();
   bindImageDrop();
+  bindKeyImageDrop();
+  bindHeroUpload('logo', 'logo');
   bindHeroUpload('dashboard', 'dashboard');
   bindHeroUpload('float', 'float');
 
@@ -938,12 +1067,6 @@ function bindEvents() {
     });
   });
 
-  $('#plan-form').addEventListener('input', schedulePlan);
-  $('#plan-form').addEventListener('change', () => {
-    const form = $('#plan-form');
-    if (!form.elements.id.value && form.elements.name.value.trim()) commitPlan();
-    else schedulePlan();
-  });
   $('#plan-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     await commitPlan();
@@ -981,7 +1104,7 @@ function bindEvents() {
 
   $('#key-plan-select').addEventListener('change', () => {
     const plan = state.plans.find((item) => item.id === Number($('#key-plan-select').value));
-    if (plan) $('#key-form').elements.duration_days.value = plan.duration_days;
+    $('#key-form').elements.duration_days.value = formatDuration(plan?.duration_days || 30);
   });
 
   $('#key-form').addEventListener('submit', async (event) => {
@@ -989,12 +1112,11 @@ function bindEvents() {
     const form = event.currentTarget;
     const payload = {
       plan_id: form.elements.plan_id.value || null,
-      duration_days: Number(form.elements.duration_days.value),
+      duration_days: parseDuration(form.elements.duration_days.value),
       quantity: Number(form.elements.quantity.value),
       identity_mode: form.elements.identity_mode.value,
       identity_value: form.elements.identity_value.value,
-      max_uses: Number(form.elements.max_uses.value),
-      note: form.elements.note.value,
+      note: joinKeyNote(form.elements.name.value, form.elements.note.value, form.elements.image_url.value),
     };
     await queueSave('Keys', async () => {
       const result = await api('/api/admin/keys', { method: 'POST', body: JSON.stringify(payload) });
@@ -1006,6 +1128,13 @@ function bindEvents() {
       status(`${result.issued.length} key(s) gerada(s).`);
     });
   });
+
+  const toggleIdentityValue = () => {
+    const field = $('#key-identity-value-field');
+    if (field) field.hidden = $('#key-identity-mode').value !== 'roblox';
+  };
+  $('#key-identity-mode').addEventListener('change', toggleIdentityValue);
+  toggleIdentityValue();
 
   $('#key-search').addEventListener('input', renderKeys);
 

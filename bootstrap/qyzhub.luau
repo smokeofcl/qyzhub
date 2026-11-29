@@ -4,13 +4,14 @@
 -- POST /api/loader/validate depois que a key e validada.
 --
 -- Snippet de entrada:
---   loadstring(game:HttpGet("https://raw.githubusercontent.com/smokeofcl/qyzhub/refs/heads/main/qyzhub.luau"))()
+--   loadstring(game:HttpGet("https://qyzhub.vercel.app/qyzhub.luau"))()
 
 local CONFIG = {
     api = "https://qyzhub.vercel.app/api/loader/validate",
     message = "QyzHub disponivel a todo Roblox",
     key_file = "qyzhub.key",
     title = "QyzHub",
+    Logo = { Imagem = "rbxassetid://119118104035779" },
     accent = Color3.fromRGB(255, 255, 255),
     background = Color3.fromRGB(6, 6, 6),
     surface = Color3.fromRGB(13, 13, 13),
@@ -135,7 +136,7 @@ local function makeGui()
     gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
     local card = Instance.new("Frame")
-    card.Size = UDim2.fromOffset(360, 232)
+    card.Size = UDim2.fromOffset(420, 268)
     card.Position = UDim2.fromScale(0.5, 0.5)
     card.AnchorPoint = Vector2.new(0.5, 0.5)
     card.BackgroundColor3 = CONFIG.background
@@ -151,31 +152,45 @@ local function makeGui()
     stroke.Thickness = 1
     stroke.Parent = card
 
+    local logo = Instance.new("ImageLabel")
+    logo.Name = "Logo"
+    logo.Size = UDim2.fromOffset(64, 64)
+    logo.Position = UDim2.fromOffset(24, 24)
+    logo.BackgroundTransparency = 1
+    logo.Image = CONFIG.Logo.Imagem
+    logo.ImageColor3 = Color3.fromRGB(255, 255, 255)
+    logo.ScaleType = Enum.ScaleType.Fit
+    logo.Parent = card
+
+    local logoCorner = Instance.new("UICorner")
+    logoCorner.CornerRadius = UDim.new(0, 12)
+    logoCorner.Parent = logo
+
     local title = Instance.new("TextLabel")
-    title.Size = UDim2.new(1, -48, 0, 30)
-    title.Position = UDim2.fromOffset(24, 26)
+    title.Size = UDim2.new(1, -112, 0, 34)
+    title.Position = UDim2.fromOffset(104, 26)
     title.BackgroundTransparency = 1
     title.Font = Enum.Font.GothamBold
-    title.TextSize = 20
+    title.TextSize = 22
     title.TextColor3 = CONFIG.accent
     title.TextXAlignment = Enum.TextXAlignment.Left
     title.Text = CONFIG.title
     title.Parent = card
 
     local subtitle = Instance.new("TextLabel")
-    subtitle.Size = UDim2.new(1, -48, 0, 18)
-    subtitle.Position = UDim2.fromOffset(24, 56)
+    subtitle.Size = UDim2.new(1, -112, 0, 20)
+    subtitle.Position = UDim2.fromOffset(104, 64)
     subtitle.BackgroundTransparency = 1
     subtitle.Font = Enum.Font.Gotham
-    subtitle.TextSize = 12
+    subtitle.TextSize = 14
     subtitle.TextColor3 = Color3.fromRGB(130, 130, 130)
     subtitle.TextXAlignment = Enum.TextXAlignment.Left
     subtitle.Text = "Insira sua key para continuar"
     subtitle.Parent = card
 
     local inputFrame = Instance.new("Frame")
-    inputFrame.Size = UDim2.new(1, -48, 0, 42)
-    inputFrame.Position = UDim2.fromOffset(24, 88)
+    inputFrame.Size = UDim2.new(1, -48, 0, 46)
+    inputFrame.Position = UDim2.fromOffset(24, 104)
     inputFrame.BackgroundColor3 = CONFIG.surface
     inputFrame.BorderSizePixel = 0
     inputFrame.Parent = card
@@ -189,7 +204,7 @@ local function makeGui()
     input.Position = UDim2.fromOffset(12, 0)
     input.BackgroundTransparency = 1
     input.Font = Enum.Font.Gotham
-    input.TextSize = 13
+    input.TextSize = 15
     input.TextColor3 = CONFIG.accent
     input.PlaceholderText = "QYZHUB-XXXX-XXXX-XXXX"
     input.PlaceholderColor3 = Color3.fromRGB(90, 90, 90)
@@ -199,13 +214,13 @@ local function makeGui()
     input.Parent = inputFrame
 
     local button = Instance.new("TextButton")
-    button.Size = UDim2.new(1, -48, 0, 42)
-    button.Position = UDim2.fromOffset(24, 144)
+    button.Size = UDim2.new(1, -48, 0, 46)
+    button.Position = UDim2.fromOffset(24, 164)
     button.BackgroundColor3 = CONFIG.accent
     button.BorderSizePixel = 0
     button.AutoButtonColor = false
     button.Font = Enum.Font.GothamBold
-    button.TextSize = 13
+    button.TextSize = 15
     button.TextColor3 = CONFIG.background
     button.Text = "Ativar"
     button.Parent = card
@@ -215,11 +230,11 @@ local function makeGui()
     buttonCorner.Parent = button
 
     local status = Instance.new("TextLabel")
-    status.Size = UDim2.new(1, -48, 0, 18)
-    status.Position = UDim2.fromOffset(24, 196)
+    status.Size = UDim2.new(1, -48, 0, 22)
+    status.Position = UDim2.fromOffset(24, 224)
     status.BackgroundTransparency = 1
     status.Font = Enum.Font.Gotham
-    status.TextSize = 11
+    status.TextSize = 13
     status.TextColor3 = Color3.fromRGB(120, 120, 120)
     status.TextXAlignment = Enum.TextXAlignment.Left
     status.Text = ""

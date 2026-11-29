@@ -150,7 +150,7 @@ git push
 A Vercel redeploya sozinha. O snippet que os jogadores usam:
 
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/smokeofcl/qyzhub/refs/heads/main/qyzhub.luau"))()
+loadstring(game:HttpGet("https://qyzhub.vercel.app/qyzhub.luau"))()
 ```
 
 ---
@@ -161,7 +161,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/smokeofcl/qyzhub/refs
 2. Entre com a senha que você definiu em `ADMIN_PASSWORD`.
 3. Aba **Script** → cole o script original → **Salvar e ativar**. (Ele fica no banco, nunca em arquivo público — `/script` só devolve `QyzHub disponível a todo Roblox`.)
 4. Aba **Keys** → crie uma key de teste.
-5. Aba **Geral / Jogos / Planos** → edite o que quiser (salva automático).
+5. Aba **Geral / Jogos** → edite o que quiser. Em **Planos** e **Keys**, clique em **Salvar** ou **Gerar keys**.
 
 ---
 
