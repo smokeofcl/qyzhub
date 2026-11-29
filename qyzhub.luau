@@ -11,37 +11,43 @@ local CONFIG = {
     message = "QyzHub disponivel a todo Roblox",
     key_file = "qyzhub.key",
     title = "QyzHub",
-    Logo = { Imagem = "rbxassetid://119118104035779" },
+    logo_id = "rbxassetid://119118104035779",
     accent = Color3.fromRGB(255, 255, 255),
     background = Color3.fromRGB(6, 6, 6),
     surface = Color3.fromRGB(13, 13, 13),
+    muted = Color3.fromRGB(130, 130, 130),
+    line = Color3.fromRGB(28, 28, 28),
+    danger = Color3.fromRGB(200, 90, 90),
+    success = Color3.fromRGB(120, 200, 140),
 }
 
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local LocalPlayer = Players.LocalPlayer
 
 local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
 local function decodeBase64(data)
     data = string.gsub(data, "[^" .. B64 .. "=]", "")
-    return (data:gsub(".", function(x)
+    local bits = data:gsub(".", function(x)
         if x == "=" then
             return ""
         end
-        local bits, index = "", B64:find(x, 1, true) - 1
+        local out, index = "", B64:find(x, 1, true) - 1
         for i = 6, 1, -1 do
-            bits = bits .. (index % 2 ^ i - index % 2 ^ (i - 1) > 0 and "1" or "0")
+            out = out .. (index % 2 ^ i - index % 2 ^ (i - 1) > 0 and "1" or "0")
         end
-        return bits
-    end):gsub("%d%d%d?%d?%d?%d?%d?%d?", function(bits)
-        if #bits < 8 then
+        return out
+    end)
+    return (bits:gsub("%d%d%d?%d?%d?%d?%d?%d?", function(row)
+        if #row < 8 then
             return ""
         end
         local byte = 0
         for i = 1, 8 do
-            byte = byte + (bits:sub(i, i) == "1" and 2 ^ (8 - i) or 0)
+            byte = byte + (row:sub(i, i) == "1" and 2 ^ (8 - i) or 0)
         end
         return string.char(byte)
     end))
@@ -49,14 +55,15 @@ end
 
 local function post(url, body)
     local headers = { ["Content-Type"] = "application/json" }
-    if syn and syn.request then
-        return syn.request({ Url = url, Method = "POST", Body = body, Headers = headers })
-    elseif request then
+    local requestFn = syn and syn.request
+        or http_request
+        or (http and http.request)
+        or (fluxus and fluxus.request)
+    if requestFn then
+        return requestFn({ Url = url, Method = "POST", Body = body, Headers = headers })
+    end
+    if typeof(request) == "function" then
         return request({ Url = url, Method = "POST", Body = body, Headers = headers })
-    elseif http_request then
-        return http_request({ Url = url, Method = "POST", Body = body, Headers = headers })
-    elseif http and http.request then
-        return http.request({ Url = url, Method = "POST", Body = body, Headers = headers })
     end
     return HttpService:PostAsync(url, body, Enum.HttpContentType.ApplicationJson)
 end
@@ -75,7 +82,7 @@ local function readStoredKey()
 end
 
 local function storeKey(key)
-    if not (writefile and isfolder) then
+    if not (writefile and readfile) then
         return
     end
     pcall(writefile, CONFIG.key_file, key)
@@ -122,6 +129,91 @@ local function runPayload(decoded)
     return true
 end
 
+local function makeDraggable(frame)
+    local dragging, dragStart, startPos = false, nil, nil
+    frame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = frame.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if not dragging then
+            return
+        end
+        if input.UserInputType == Enum.UserInputType.MouseMovement
+            or input.UserInputType == Enum.UserInputType.Touch then
+            local delta = input.Position - dragStart
+            frame.Position = UDim2.new(
+                startPos.X.Scale,
+                startPos.X.Offset + delta.X,
+                startPos.Y.Scale,
+                startPos.Y.Offset + delta.Y
+            )
+        end
+    end)
+end
+
+local function makeRound(parent, radius)
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, radius)
+    corner.Parent = parent
+    return corner
+end
+
+local function makeStroke(parent, color, thickness)
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = color
+    stroke.Thickness = thickness or 1
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    stroke.Parent = parent
+    return stroke
+end
+
+local function makeLogo(parent, size, position)
+    local image = Instance.new("ImageLabel")
+    image.Name = "Logo"
+    image.Size = UDim2.fromOffset(size, size)
+    image.Position = position
+    image.BackgroundTransparency = 1
+    image.Image = CONFIG.logo_id
+    image.ImageColor3 = Color3.fromRGB(255, 255, 255)
+    image.ScaleType = Enum.ScaleType.Fit
+    image.Parent = parent
+    makeRound(image, math.floor(size * 0.18))
+    return image
+end
+
+local function makeLabel(parent, props)
+    local label = Instance.new("TextLabel")
+    label.BackgroundTransparency = 1
+    label.Font = props.font or Enum.Font.Gotham
+    label.TextSize = props.size
+    label.TextColor3 = props.color or CONFIG.accent
+    label.TextXAlignment = props.align or Enum.TextXAlignment.Left
+    label.TextYAlignment = props.valign or Enum.TextYAlignment.Center
+    label.Text = props.text or ""
+    label.TextWrapped = props.wrap or false
+    label.Size = props.size2 or UDim2.fromScale(1, 1)
+    if props.position then
+        label.Position = props.position
+    end
+    if props.name then
+        label.Name = props.name
+    end
+    label.Parent = parent
+    return label
+end
+
+-- Monta a interface inteira: cabecalho com logo, campo com logo, botao, status
+-- e um painel de confirmacao com logo. Tudo em um unico ScreenGui.
 local function makeGui()
     local existing = LocalPlayer:FindFirstChild("QyzHubKeyGui")
     if existing then
@@ -133,78 +225,86 @@ local function makeGui()
     gui.ResetOnSpawn = false
     gui.IgnoreGuiInset = true
     gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    gui.DisplayOrder = 999
     gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
+    -- Painel principal
     local card = Instance.new("Frame")
-    card.Size = UDim2.fromOffset(460, 300)
+    card.Name = "Panel"
+    card.Size = UDim2.fromOffset(520, 370)
     card.Position = UDim2.fromScale(0.5, 0.5)
     card.AnchorPoint = Vector2.new(0.5, 0.5)
     card.BackgroundColor3 = CONFIG.background
     card.BorderSizePixel = 0
+    card.Active = true
     card.Parent = gui
+    makeRound(card, 16)
+    makeStroke(card, CONFIG.line, 1)
+    makeDraggable(card)
 
-    local corner = Instance.new("UICorner")
-    corner.CornerRadius = UDim.new(0, 14)
-    corner.Parent = card
+    -- Faixa de topo com a logo do painel
+    local header = Instance.new("Frame")
+    header.Name = "Header"
+    header.Size = UDim2.new(1, 0, 0, 96)
+    header.BackgroundColor3 = CONFIG.surface
+    header.BorderSizePixel = 0
+    header.Parent = card
+    makeRound(header, 16)
+    do
+        local fix = Instance.new("Frame")
+        fix.Size = UDim2.new(1, 0, 0, 16)
+        fix.Position = UDim2.new(0, 0, 1, -16)
+        fix.BackgroundColor3 = CONFIG.surface
+        fix.BorderSizePixel = 0
+        fix.Parent = header
+    end
 
-    local stroke = Instance.new("UIStroke")
-    stroke.Color = Color3.fromRGB(28, 28, 28)
-    stroke.Thickness = 1
-    stroke.Parent = card
+    makeLogo(header, 60, UDim2.fromOffset(24, 18))
 
-    local logo = Instance.new("ImageLabel")
-    logo.Name = "Logo"
-    logo.Size = UDim2.fromOffset(64, 64)
-    logo.Position = UDim2.fromOffset(24, 24)
-    logo.BackgroundTransparency = 1
-    logo.Image = CONFIG.Logo.Imagem
-    logo.ImageColor3 = Color3.fromRGB(255, 255, 255)
-    logo.ScaleType = Enum.ScaleType.Fit
-    logo.Parent = card
+    makeLabel(header, {
+        name = "Title",
+        text = CONFIG.title,
+        font = Enum.Font.GothamBold,
+        size = 32,
+        position = UDim2.fromOffset(100, 18),
+        size2 = UDim2.new(1, -124, 0, 38),
+    })
 
-    local logoCorner = Instance.new("UICorner")
-    logoCorner.CornerRadius = UDim.new(0, 12)
-    logoCorner.Parent = logo
+    makeLabel(header, {
+        name = "Subtitle",
+        text = "Insira sua key para continuar",
+        size = 18,
+        color = CONFIG.muted,
+        position = UDim2.fromOffset(100, 54),
+        size2 = UDim2.new(1, -124, 0, 26),
+    })
 
-    local title = Instance.new("TextLabel")
-    title.Size = UDim2.new(1, -112, 0, 40)
-    title.Position = UDim2.fromOffset(104, 26)
-    title.BackgroundTransparency = 1
-    title.Font = Enum.Font.GothamBold
-    title.TextSize = 26
-    title.TextColor3 = CONFIG.accent
-    title.TextXAlignment = Enum.TextXAlignment.Left
-    title.Text = CONFIG.title
-    title.Parent = card
-
-    local subtitle = Instance.new("TextLabel")
-    subtitle.Size = UDim2.new(1, -112, 0, 24)
-    subtitle.Position = UDim2.fromOffset(104, 70)
-    subtitle.BackgroundTransparency = 1
-    subtitle.Font = Enum.Font.Gotham
-    subtitle.TextSize = 16
-    subtitle.TextColor3 = Color3.fromRGB(130, 130, 130)
-    subtitle.TextXAlignment = Enum.TextXAlignment.Left
-    subtitle.Text = "Insira sua key para continuar"
-    subtitle.Parent = card
-
+    -- Campo da key com o logo tambem na area da key
     local inputFrame = Instance.new("Frame")
-    inputFrame.Size = UDim2.new(1, -48, 0, 50)
-    inputFrame.Position = UDim2.fromOffset(24, 112)
+    inputFrame.Name = "KeyField"
+    inputFrame.Size = UDim2.new(1, -48, 0, 58)
+    inputFrame.Position = UDim2.fromOffset(24, 120)
     inputFrame.BackgroundColor3 = CONFIG.surface
     inputFrame.BorderSizePixel = 0
     inputFrame.Parent = card
+    makeRound(inputFrame, 12)
+    local inputStroke = makeStroke(inputFrame, CONFIG.line, 1)
 
-    local inputCorner = Instance.new("UICorner")
-    inputCorner.CornerRadius = UDim.new(0, 10)
-    inputCorner.Parent = inputFrame
+    local fieldLogo = makeLogo(inputFrame, 32, UDim2.fromOffset(14, 13))
+    local fieldSeparator = Instance.new("Frame")
+    fieldSeparator.Size = UDim2.new(0, 1, 1, -24)
+    fieldSeparator.Position = UDim2.fromOffset(56, 12)
+    fieldSeparator.BackgroundColor3 = CONFIG.line
+    fieldSeparator.BorderSizePixel = 0
+    fieldSeparator.Parent = inputFrame
 
     local input = Instance.new("TextBox")
-    input.Size = UDim2.new(1, -24, 1, 0)
-    input.Position = UDim2.fromOffset(12, 0)
+    input.Name = "KeyInput"
+    input.Size = UDim2.new(1, -86, 1, 0)
+    input.Position = UDim2.fromOffset(72, 0)
     input.BackgroundTransparency = 1
     input.Font = Enum.Font.Gotham
-    input.TextSize = 17
+    input.TextSize = 19
     input.TextColor3 = CONFIG.accent
     input.PlaceholderText = "QYZHUB-XXXX-XXXX-XXXX"
     input.PlaceholderColor3 = Color3.fromRGB(90, 90, 90)
@@ -213,39 +313,152 @@ local function makeGui()
     input.Text = ""
     input.Parent = inputFrame
 
+    input.Focused:Connect(function()
+        TweenService:Create(inputStroke, TweenInfo.new(0.15), {
+            Color = Color3.fromRGB(90, 90, 90),
+        }):Play()
+    end)
+    input.FocusLost:Connect(function()
+        TweenService:Create(inputStroke, TweenInfo.new(0.15), {
+            Color = CONFIG.line,
+        }):Play()
+    end)
+
     local button = Instance.new("TextButton")
-    button.Size = UDim2.new(1, -48, 0, 50)
-    button.Position = UDim2.fromOffset(24, 178)
+    button.Name = "Activate"
+    button.Size = UDim2.new(1, -48, 0, 56)
+    button.Position = UDim2.fromOffset(24, 192)
     button.BackgroundColor3 = CONFIG.accent
     button.BorderSizePixel = 0
     button.AutoButtonColor = false
     button.Font = Enum.Font.GothamBold
-    button.TextSize = 17
+    button.TextSize = 19
     button.TextColor3 = CONFIG.background
     button.Text = "Ativar"
     button.Parent = card
+    makeRound(button, 12)
 
-    local buttonCorner = Instance.new("UICorner")
-    buttonCorner.CornerRadius = UDim.new(0, 10)
-    buttonCorner.Parent = button
+    local status = makeLabel(card, {
+        name = "Status",
+        text = "",
+        size = 17,
+        color = CONFIG.muted,
+        position = UDim2.fromOffset(24, 262),
+        size2 = UDim2.new(1, -48, 0, 30),
+    })
 
-    local status = Instance.new("TextLabel")
-    status.Size = UDim2.new(1, -48, 0, 26)
-    status.Position = UDim2.fromOffset(24, 246)
-    status.BackgroundTransparency = 1
-    status.Font = Enum.Font.Gotham
-    status.TextSize = 15
-    status.TextColor3 = Color3.fromRGB(120, 120, 120)
-    status.TextXAlignment = Enum.TextXAlignment.Left
-    status.Text = ""
-    status.Parent = card
+    local footer = makeLabel(card, {
+        name = "Footer",
+        text = CONFIG.message,
+        size = 15,
+        color = Color3.fromRGB(80, 80, 80),
+        position = UDim2.fromOffset(24, 308),
+        size2 = UDim2.new(1, -48, 0, 26),
+    })
+
+    -- Painel de confirmacao (logo + versao), mostrado apos a key ser aceita
+    local done = Instance.new("Frame")
+    done.Name = "Connected"
+    done.Size = UDim2.fromOffset(520, 250)
+    done.Position = UDim2.fromScale(0.5, 0.5)
+    done.AnchorPoint = Vector2.new(0.5, 0.5)
+    done.BackgroundColor3 = CONFIG.background
+    done.BorderSizePixel = 0
+    done.Visible = false
+    done.ZIndex = 5
+    done.Parent = gui
+    makeRound(done, 16)
+    makeStroke(done, CONFIG.line, 1)
+
+    local doneHeader = Instance.new("Frame")
+    doneHeader.Size = UDim2.new(1, 0, 0, 96)
+    doneHeader.BackgroundColor3 = CONFIG.surface
+    doneHeader.BorderSizePixel = 0
+    doneHeader.ZIndex = 5
+    doneHeader.Parent = done
+    makeRound(doneHeader, 16)
+    do
+        local fix = Instance.new("Frame")
+        fix.Size = UDim2.new(1, 0, 0, 16)
+        fix.Position = UDim2.new(0, 0, 1, -16)
+        fix.BackgroundColor3 = CONFIG.surface
+        fix.BorderSizePixel = 0
+        fix.ZIndex = 5
+        fix.Parent = doneHeader
+    end
+
+    local doneLogo = makeLogo(doneHeader, 60, UDim2.fromOffset(24, 18))
+    doneLogo.ZIndex = 6
+
+    local doneTitle = makeLabel(doneHeader, {
+        text = CONFIG.title,
+        font = Enum.Font.GothamBold,
+        size = 32,
+        position = UDim2.fromOffset(100, 18),
+        size2 = UDim2.new(1, -124, 0, 38),
+    })
+    doneTitle.ZIndex = 6
+
+    local doneSubtitle = makeLabel(doneHeader, {
+        text = "Conectado",
+        size = 18,
+        color = CONFIG.success,
+        position = UDim2.fromOffset(100, 54),
+        size2 = UDim2.new(1, -124, 0, 26),
+    })
+    doneSubtitle.ZIndex = 6
+
+    local doneInfo = makeLabel(done, {
+        text = "",
+        size = 18,
+        color = CONFIG.muted,
+        position = UDim2.fromOffset(24, 116),
+        size2 = UDim2.new(1, -48, 0, 70),
+        wrap = true,
+        valign = Enum.TextYAlignment.Top,
+    })
+    doneInfo.ZIndex = 6
+
+    local doneClose = Instance.new("TextButton")
+    doneClose.Size = UDim2.new(1, -48, 0, 46)
+    doneClose.Position = UDim2.new(0, 24, 1, -70)
+    doneClose.BackgroundColor3 = CONFIG.surface
+    doneClose.BorderSizePixel = 0
+    doneClose.Font = Enum.Font.GothamBold
+    doneClose.TextSize = 17
+    doneClose.TextColor3 = CONFIG.accent
+    doneClose.Text = "Fechar"
+    doneClose.ZIndex = 6
+    doneClose.Parent = done
+    makeRound(doneClose, 10)
+    makeStroke(doneClose, CONFIG.line, 1)
+    doneClose.MouseButton1Click:Connect(function()
+        gui:Destroy()
+    end)
 
     card.BackgroundTransparency = 1
+    header.BackgroundTransparency = 1
+    inputFrame.BackgroundTransparency = 1
     TweenService:Create(card, TweenInfo.new(0.35, Enum.EasingStyle.Quad), {
         BackgroundTransparency = 0,
     }):Play()
+    TweenService:Create(header, TweenInfo.new(0.35, Enum.EasingStyle.Quad), {
+        BackgroundTransparency = 0,
+    }):Play()
+    TweenService:Create(inputFrame, TweenInfo.new(0.35, Enum.EasingStyle.Quad), {
+        BackgroundTransparency = 0,
+    }):Play()
 
-    return gui, input, button, status
+    return {
+        gui = gui,
+        card = card,
+        input = input,
+        button = button,
+        status = status,
+        footer = footer,
+        done = done,
+        doneInfo = doneInfo,
+    }
 end
 
 local function fail(message)
@@ -268,7 +481,7 @@ local function attempt(key, silent)
     end
     storeKey(key)
     print(CONFIG.message .. " [versao " .. tostring(decoded.version) .. "]")
-    return true
+    return true, decoded
 end
 
 local stored = readStoredKey()
@@ -279,42 +492,68 @@ if stored then
     end
 end
 
-local gui, input, button, status = makeGui()
+local ui = makeGui()
 local busy = false
 
-button.MouseButton1Click:Connect(function()
+local function setStatus(text, color)
+    ui.status.Text = text
+    ui.status.TextColor3 = color or CONFIG.muted
+end
+
+local function submit()
     if busy then
         return
     end
-    local key = tostring(input.Text or ""):gsub("%s+", "")
+    local key = tostring(ui.input.Text or ""):gsub("%s+", "")
     if key == "" then
-        status.Text = "Digite uma key."
-        status.TextColor3 = Color3.fromRGB(200, 90, 90)
+        setStatus("Digite uma key.", CONFIG.danger)
         return
     end
 
     busy = true
-    button.Text = "Validando..."
-    status.Text = "Contatando servidor..."
-    status.TextColor3 = Color3.fromRGB(120, 120, 120)
+    ui.button.Text = "Validando..."
+    ui.button.Active = false
+    setStatus("Contatando servidor...", CONFIG.muted)
 
-    local ok = attempt(key, false)
+    local ok, decoded = attempt(key, false)
     busy = false
-    button.Text = "Ativar"
+    ui.button.Text = "Ativar"
+    ui.button.Active = true
 
     if ok then
-        status.Text = "Ativado."
-        status.TextColor3 = Color3.fromRGB(120, 200, 140)
-        task.wait(0.4)
-        gui:Destroy()
+        setStatus("Ativado.", CONFIG.success)
+        ui.card.Visible = false
+        ui.done.Visible = true
+        ui.doneInfo.Text = string.format(
+            "Key aceita.\nVersao %s carregada.\n%s",
+            tostring(decoded and decoded.version or "-"),
+            CONFIG.message
+        )
+        ui.footer.Text = CONFIG.message
+        task.delay(6, function()
+            if ui.gui.Parent then
+                ui.gui:Destroy()
+            end
+        end)
     else
-        status.Text = "Key recusada."
-        status.TextColor3 = Color3.fromRGB(200, 90, 90)
+        setStatus("Key recusada.", CONFIG.danger)
+    end
+end
+
+ui.button.MouseButton1Click:Connect(submit)
+
+ui.input.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        submit()
     end
 end)
 
-input.FocusLost:Connect(function(enterPressed)
-    if enterPressed then
-        button:Fire("MouseButton1Click")
+-- Atalho para fechar
+UserInputService.InputBegan:Connect(function(input, processed)
+    if processed then
+        return
+    end
+    if input.KeyCode == Enum.KeyCode.Escape and ui.gui.Parent then
+        ui.gui:Destroy()
     end
 end)
