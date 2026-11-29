@@ -410,9 +410,15 @@ return run
 // Ele nao carrega o script original: pede a key, valida na API, recebe o payload.
 // A URL da API e injetada aqui para o raw do GitHub apontar para o host certo.
 function bootstrapSource() {
-  const file = path.join(BOOTSTRAP_DIR, 'qyzhub.luau');
-  if (!fs.existsSync(file)) return null;
-  const source = fs.readFileSync(file, 'utf8');
+  let source;
+  try {
+    // Na Vercel, arquivos fora de api/ e public/ nao entram no bundle.
+    source = require('./api/bootstrap-data');
+  } catch {
+    const file = path.join(BOOTSTRAP_DIR, 'qyzhub.luau');
+    if (!fs.existsSync(file)) return null;
+    source = fs.readFileSync(file, 'utf8');
+  }
   return source.replace('__QYZHUB_API__', `${PUBLIC_BASE_URL}/api/loader/validate`);
 }
 
@@ -459,6 +465,25 @@ async function handleApi(req, res, pathname) {
       store: store.driver,
       time: store.nowIso(),
     });
+  }
+
+  if (pathname === '/api/diag' && method === 'GET') {
+    const diag = {};
+    const probes = [
+      ['settings', () => store.settings()],
+      ['games', () => store.games()],
+      ['events', () => store.events(1)],
+      ['attempts', () => store.logAttempt('diag', '', false, 'diag')],
+      ['sessions', () => store.createSession('diag-token', 60)],
+      ['rate', () => store.consumeRate('diag', '127.0.0.1', 5, 10)],
+    ];
+    for (const [name, probe] of probes) {
+      try { await probe(); diag[name] = 'ok'; } catch (error) { diag[name] = String(error.message || error); }
+    }
+    return sendJson(res, 200, { ok: true, diag, env: {
+      url: Boolean(process.env.SUPABASE_URL), key: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
+      pepper: Boolean(process.env.KEY_PEPPER), base: process.env.PUBLIC_BASE_URL || '',
+    } });
   }
 
   if (pathname === '/api/site' && method === 'GET') {
