@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR" class="m-enter">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="QyzHub — hub Roblox com jogos, ferramentas e acesso por key.">
+  <title>QyzHub — hub Roblox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <noscript><style>.dashboard[hidden]{display:block!important}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#home">Pular para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#home" aria-label="QyzHub, início">
+        <img id="brand-logo" class="brand-logo" alt="QyzHub" hidden>
+        <span class="brand-mark" aria-hidden="true">Q</span>
+        <span class="brand-name">QyzHub</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Seções do site">
+        <button class="nav-link is-active" type="button" data-route="home">Home</button>
+        <button class="nav-link" type="button" data-route="about">Sobre</button>
+        <button class="nav-link" type="button" data-route="pricing">Pricing</button>
+        <a class="admin-link" href="/admin">Painel</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section hero" id="home" data-enter data-enter-whole>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow" id="home-eyebrow">HUB ROBLOX</p>
+          <h1 id="home-title">Jogos, ferramentas e controle em um só lugar.</h1>
+          <p class="lede" id="home-description">O QyzHub reúne seus jogos favoritos e ferramentas em uma interface limpa.</p>
+
+          <div class="stats" id="stats" aria-label="Números do QyzHub"></div>
+
+          <div class="hero-actions">
+            <button class="button button-primary" type="button" data-scroll="pricing">Ver planos</button>
+            <a class="button button-secondary" id="contact-hero" href="#contato">Falar no Discord</a>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Prévia do painel QyzHub">
+          <div class="panel-glow" aria-hidden="true"></div>
+          <img id="dashboard-image" class="dashboard-preview" alt="Prévia do painel QyzHub" hidden>
+          <div class="dashboard" hidden>
+            <div class="dashboard-top">
+              <div class="window-dots"><span></span><span></span><span></span></div>
+              <span class="dashboard-url">qyzhub.local / dashboard</span>
+              <span class="dashboard-status">online</span>
+            </div>
+            <div class="dashboard-body">
+              <aside class="dash-side">
+                <div class="dash-logo">Q</div>
+                <div class="dash-icon is-active">⌂</div>
+                <div class="dash-icon">◫</div>
+                <div class="dash-icon">◇</div>
+                <div class="dash-icon">⚙</div>
+              </aside>
+              <div class="dash-main">
+                <div class="dash-title-row">
+                  <div>
+                    <span class="dash-kicker">BEM-VINDO DE VOLTA</span>
+                    <strong>QyzHub Dashboard</strong>
+                  </div>
+                  <span class="dash-pill">v1.0</span>
+                </div>
+                <div class="dash-metrics">
+                  <div class="dash-metric"><span>Jogadores</span><strong data-dash="players">0</strong><em>registrados</em></div>
+                  <div class="dash-metric"><span>Validações</span><strong data-dash="validations">0</strong><em>loader</em></div>
+                  <div class="dash-metric"><span>Jogos</span><strong data-dash="games">0</strong><em>ativos</em></div>
+                </div>
+                <div class="dash-section-label">JOGOS EM DESTAQUE</div>
+                <div class="dash-tiles" id="dash-tiles"></div>
+                <div class="dash-terminal">
+                  <span class="terminal-dot"></span>
+                  <code>QyzHub disponível a todo Roblox</code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft" id="about">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">SOBRE</p>
+            <h2 id="about-title">O que tem dentro</h2>
+          </div>
+          <p class="section-lede" id="about-description"></p>
+        </div>
+        <div class="card-grid" id="games-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">PRICING</p>
+            <h2 id="pricing-title">Escolha seu acesso</h2>
+          </div>
+          <p class="section-lede" id="pricing-description"></p>
+        </div>
+        <div class="plan-grid" id="plans-grid"></div>
+        <p class="pricing-note">Pagamento combinado pelo Discord. A key é criada manualmente após a confirmação.</p>
+      </div>
+    </section>
+
+    <section class="section contact-section" id="contato" data-moment>
+      <div class="wrap contact-card">
+        <div>
+          <p class="eyebrow">CONTATO</p>
+          <h2>Pronto para entrar?</h2>
+          <p>Chame no Discord, escolha o plano e receba sua key.</p>
+        </div>
+        <a class="button button-primary button-large" id="contact-button" href="#contato">Falar no Discord</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img id="footer-logo" class="brand-logo" alt="QyzHub" hidden>
+        <span class="brand-name">QyzHub</span>
+      </div>
+      <span id="footer-text">QyzHub · acesso local para testes</span>
+    </div>
+  </footer>
+
+  <div class="game-modal" id="game-modal" hidden>
+    <div class="game-modal-backdrop" data-modal-close></div>
+    <section class="game-modal-card" role="dialog" aria-modal="true" aria-labelledby="game-modal-title">
+      <button class="modal-close" type="button" data-modal-close aria-label="Fechar detalhes do jogo">×</button>
+      <div class="game-modal-head">
+        <div class="game-modal-logo" id="game-modal-logo">
+          <span class="game-modal-fallback" id="game-modal-fallback" hidden></span>
+          <img id="game-modal-image" alt="" hidden>
+        </div>
+        <div class="game-modal-intro">
+          <p class="eyebrow">MÓDULO DO HUB</p>
+          <h2 id="game-modal-title"></h2>
+          <p id="game-modal-description"></p>
+          <div class="tags" id="game-modal-tags"></div>
+        </div>
+      </div>
+      <div class="game-modal-script">
+        <div class="game-modal-script-head">
+          <div>
+            <strong>Código do loader</strong>
+            <span>Cole no Roblox e substitua `SUA-KEY` pela sua key.</span>
+          </div>
+          <button class="button button-secondary" id="game-modal-copy" type="button">Copiar script</button>
+        </div>
+        <textarea id="game-modal-code" readonly spellcheck="false" rows="4" aria-label="Código do loader"></textarea>
+        <p class="form-message" id="game-modal-copy-status" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+
+  <script src="/assets/js/site.js"></script>
+</body>
+</html>

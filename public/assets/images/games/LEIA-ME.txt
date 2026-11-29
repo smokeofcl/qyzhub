@@ -1,0 +1,10 @@
+COLOQUE AQUI OS BANNERS DOS JOGOS
+
+Arquivos aceitos: .png, .jpg, .jpeg, .webp, .svg
+Nome sugerido: nome-do-jogo.png
+
+O site procura um arquivo cujo nome combine com o título do jogo.
+Exemplo: jogo "Blox Fruits" -> blox-fruits.png
+
+Também é possível colar o caminho no campo "Imagem ou gradiente CSS" no painel.
+Se não houver imagem, o card fica cinza com "SEM IMAGEM".

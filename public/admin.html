@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="pt-BR" data-type="software" data-radius="soft" data-buttons="solid" data-motion="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title>QyzHub — Painel administrativo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body class="admin-body m-enter">
+  <a class="skip-link" href="#admin-main">Pular para o painel</a>
+
+  <header class="site-header admin-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="QyzHub, voltar ao site">
+        <img id="admin-brand-logo" class="brand-logo" alt="QyzHub" hidden>
+        <span class="brand-mark" aria-hidden="true">Q</span>
+        <span class="brand-name">QyzHub <span class="admin-tag">admin</span></span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegação do painel">
+        <a class="nav-link" href="/">Ver site</a>
+        <button class="nav-link" id="logout-button" type="button">Sair</button>
+      </nav>
+    </div>
+  </header>
+
+  <section id="login-view" class="login-view" hidden>
+    <form id="login-form" class="login-card">
+      <div class="login-head">
+        <p class="eyebrow">ACESSO RESTRITO</p>
+        <h1>Painel QyzHub</h1>
+        <p class="login-copy">Entre com a senha administrativa definida no ambiente local.</p>
+      </div>
+      <div class="form-grid form-grid-login">
+        <label class="field full">Senha
+          <input id="login-password" type="password" autocomplete="current-password" required>
+        </label>
+      </div>
+      <button class="button button-primary" type="submit">Entrar</button>
+      <p class="form-message" id="login-message" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <main id="admin-main" class="admin-shell" hidden>
+    <aside class="admin-sidebar" aria-label="Seções do painel">
+      <div class="sidebar-head">
+        <span class="sidebar-kicker">QYZHUB</span>
+        <strong>Administração</strong>
+      </div>
+      <button class="side-tab is-active" type="button" data-tab="geral">Geral</button>
+      <button class="side-tab" type="button" data-tab="jogos">Jogos</button>
+      <button class="side-tab" type="button" data-tab="planos">Planos</button>
+      <button class="side-tab" type="button" data-tab="keys">Keys</button>
+      <button class="side-tab" type="button" data-tab="script">Script</button>
+    </aside>
+
+    <div class="admin-content">
+      <div class="admin-status" id="admin-status" aria-live="polite"></div>
+
+      <section class="admin-panel is-active" data-panel="geral" aria-labelledby="geral-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">CONTEÚDO</p>
+            <h2 id="geral-title">Textos da home</h2>
+            <p class="panel-sub">Cada alteração é gravada automaticamente no servidor local.</p>
+          </div>
+        </div>
+
+        <form id="settings-form" class="form-grid surface" data-autosave>
+          <label class="field full">Eyebrow<input name="home_eyebrow" maxlength="120"></label>
+          <label class="field full">Título<input name="home_title" maxlength="240"></label>
+          <label class="field full">Descrição<textarea name="home_description" rows="4"></textarea></label>
+
+          <div class="field full">
+            <span>Estatísticas</span>
+            <div id="stats-editor" class="stats-editor"></div>
+            <button class="button button-secondary button-small" id="add-stat" type="button">Adicionar estatística</button>
+          </div>
+
+          <label class="field full">Título da seção Sobre<input name="about_title" maxlength="240"></label>
+          <label class="field full">Descrição da seção Sobre<textarea name="about_description" rows="3"></textarea></label>
+          <label class="field full">Título da seção Pricing<input name="pricing_title" maxlength="240"></label>
+          <label class="field full">Descrição da seção Pricing<textarea name="pricing_description" rows="3"></textarea></label>
+          <label class="field">Link de contato<input name="contact_url" maxlength="500"></label>
+          <label class="field">Texto do botão<input name="contact_label" maxlength="120"></label>
+          <label class="field full">Rodapé<input name="footer_text" maxlength="300"></label>
+
+          <div class="form-actions full">
+            <button class="button button-secondary" type="submit">Salvar agora</button>
+            <span class="autosave-hint">Ou pare de digitar: o salvamento dispara sozinho.</span>
+          </div>
+        </form>
+      </section>
+
+      <section class="admin-panel" data-panel="jogos" aria-labelledby="jogos-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">VITRINE</p>
+            <h2 id="jogos-title">Jogos</h2>
+            <p class="panel-sub">Novo jogo é criado ao preencher o título. Edições seguintes gravam sozinhas.</p>
+          </div>
+        </div>
+        <div class="admin-split">
+          <form id="game-form" class="form-card surface" data-autosave>
+            <div class="card-head">
+              <h3 id="game-form-title">Novo jogo</h3>
+              <span class="card-kicker">autosave</span>
+            </div>
+            <input type="hidden" name="id">
+            <label class="field">Título<input name="title" maxlength="120" placeholder="Nome do jogo"></label>
+            <label class="field">Descrição<textarea name="description" rows="3"></textarea></label>
+            <div class="field full">
+              <span>Imagem do jogo</span>
+              <div class="image-drop" id="game-image-drop" role="button" tabindex="0" aria-label="Clique ou arraste uma imagem para o jogo">
+                <img id="game-image-preview" alt="Prévia da imagem do jogo" hidden>
+                <div class="image-drop-copy">
+                  <strong>Clique ou arraste uma imagem</strong>
+                  <span>PNG, JPG, WEBP ou GIF até 6 MB</span>
+                </div>
+              </div>
+              <input type="hidden" name="image_url">
+              <input id="game-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+              <div class="form-actions">
+                <button class="mini-button" id="game-image-clear" type="button">Remover imagem</button>
+              </div>
+              <datalist id="game-images"></datalist>
+            </div>
+            <fieldset class="form-section">
+              <legend>Detalhes do modal</legend>
+              <p class="field-hint">Configuração da tela que abre quando o card do jogo é clicado.</p>
+              <div class="field full">
+                <span>Logo do jogo no modal</span>
+                <div class="image-drop" id="game-logo-drop" role="button" tabindex="0" aria-label="Clique ou arraste a logo do jogo">
+                  <img id="game-logo-preview" alt="Prévia da logo do jogo" hidden>
+                  <div class="image-drop-copy">
+                    <strong>Clique ou arraste a logo</strong>
+                    <span>PNG, JPG, WEBP ou GIF até 6 MB</span>
+                  </div>
+                </div>
+                <input type="hidden" name="logo_url">
+                <input id="game-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                <div class="form-actions">
+                  <button class="mini-button" id="game-logo-clear" type="button">Remover logo</button>
+                </div>
+              </div>
+              <label class="field">Título no modal<input name="detail_title" maxlength="120" placeholder="Se vazio, usa o título do jogo"></label>
+              <label class="field full">Descrição detalhada<textarea name="detail_description" rows="5" placeholder="Texto exibido ao lado da logo"></textarea></label>
+              <label class="field full">Script exibido no modal<textarea class="mono-field" name="script_snippet" rows="5" spellcheck="false" placeholder="Se vazio, usa o loader publicado"></textarea></label>
+              <p class="field-hint full">Deixe o script vazio para mostrar automaticamente o loader publicado no painel.</p>
+            </fieldset>
+            <label class="field">Tags (separadas por vírgula)<input name="tags" maxlength="400"></label>
+            <label class="field">Posição<input name="position" type="number" min="0" max="9999" value="999"></label>
+            <label class="switch">
+              <input name="active" type="checkbox" checked>
+              <span class="switch-track" aria-hidden="true"></span>
+              <span>Ativo</span>
+            </label>
+            <div class="form-actions">
+              <button class="button button-secondary" type="submit">Salvar agora</button>
+              <button class="button button-ghost" id="game-cancel" type="button">Limpar</button>
+            </div>
+          </form>
+          <div id="games-list" class="admin-list"></div>
+        </div>
+      </section>
+
+      <section class="admin-panel" data-panel="planos" aria-labelledby="planos-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">VENDAS</p>
+            <h2 id="planos-title">Planos</h2>
+            <p class="panel-sub">Preços, duração e benefícios são persistidos automaticamente.</p>
+          </div>
+        </div>
+        <div class="admin-split">
+          <form id="plan-form" class="form-card surface" data-autosave>
+            <div class="card-head">
+              <h3 id="plan-form-title">Novo plano</h3>
+              <span class="card-kicker">autosave</span>
+            </div>
+            <input type="hidden" name="id">
+            <label class="field">Nome<input name="name" maxlength="120" placeholder="30 dias"></label>
+            <label class="field">Duração (dias)<input name="duration_days" type="number" min="1" max="3650" value="30"></label>
+            <label class="field">Preço (R$)<input name="price" type="number" min="0" step="0.01" value="39.90"></label>
+            <label class="field">Itens incluídos (um por linha)<textarea name="features" rows="5"></textarea></label>
+            <label class="field">Posição<input name="position" type="number" min="0" max="9999" value="999"></label>
+            <label class="switch">
+              <input name="highlight" type="checkbox">
+              <span class="switch-track" aria-hidden="true"></span>
+              <span>Destaque</span>
+            </label>
+            <label class="switch">
+              <input name="active" type="checkbox" checked>
+              <span class="switch-track" aria-hidden="true"></span>
+              <span>Ativo</span>
+            </label>
+            <div class="form-actions">
+              <button class="button button-secondary" type="submit">Salvar agora</button>
+              <button class="button button-ghost" id="plan-cancel" type="button">Limpar</button>
+            </div>
+          </form>
+          <div id="plans-list" class="admin-list"></div>
+        </div>
+      </section>
+
+      <section class="admin-panel" data-panel="keys" aria-labelledby="keys-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">LICENÇAS</p>
+            <h2 id="keys-title">Keys</h2>
+            <p class="panel-sub">Geração, renovação e bloqueio são aplicados na hora.</p>
+          </div>
+        </div>
+        <div class="admin-split">
+          <form id="key-form" class="form-card surface">
+            <div class="card-head">
+              <h3>Gerar keys</h3>
+              <span class="card-kicker">ação imediata</span>
+            </div>
+            <label class="field">Plano<select name="plan_id" id="key-plan-select"></select></label>
+            <label class="field">Duração (dias)<input name="duration_days" type="number" min="1" max="3650" value="30"></label>
+            <label class="field">Quantidade<input name="quantity" type="number" min="1" max="25" value="1"></label>
+            <label class="field">Vinculação<select name="identity_mode">
+              <option value="any">Livre</option>
+              <option value="roblox">Roblox UserId</option>
+              <option value="hwid">HWID</option>
+            </select></label>
+            <label class="field">Valor vinculado<input name="identity_value" maxlength="256" placeholder="UserId ou HWID; vazio aceita qualquer um"></label>
+            <label class="field">Limite de usos (0 = ilimitado)<input name="max_uses" type="number" min="0" max="100000" value="0"></label>
+            <label class="field">Observação<input name="note" maxlength="500"></label>
+            <button class="button button-primary" type="submit">Gerar keys</button>
+            <pre class="issued" id="issued-keys" hidden></pre>
+          </form>
+          <div>
+            <input id="key-search" class="search" type="search" placeholder="Buscar key ou observação" aria-label="Buscar key ou observação">
+            <div id="keys-list" class="admin-list keys-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-panel" data-panel="script" aria-labelledby="script-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">ENTREGA</p>
+            <h2 id="script-title">Script do hub</h2>
+            <p class="panel-sub">O rascunho fica salvo neste navegador. Publicar cria uma versão no servidor.</p>
+          </div>
+          <div class="warning-line">O conteúdo só sai pelo endpoint validado com key. Nenhuma rota pública devolve o código.</div>
+        </div>
+        <form id="script-form" class="form-card surface script-form">
+          <label class="field">Versão<input name="version" maxlength="120" placeholder="v2"></label>
+          <label class="switch">
+            <input name="activate" type="checkbox" checked>
+            <span class="switch-track" aria-hidden="true"></span>
+            <span>Ativar como versão atual</span>
+          </label>
+          <div class="field full">
+            <span>Código Lua</span>
+            <div class="code-editor" id="script-editor">
+              <div class="code-gutter" id="script-gutter" aria-hidden="true">1</div>
+              <div class="code-stage">
+                <pre class="code-highlight" id="script-highlight" aria-hidden="true"><code></code></pre>
+                <textarea name="content" id="script-content" spellcheck="false" wrap="off" aria-label="Código Lua"></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="button button-primary" type="submit">Publicar versão</button>
+            <label class="button button-secondary file-button">Importar .lua<input id="script-file" type="file" accept=".lua,.txt" hidden></label>
+          </div>
+        </form>
+        <div id="scripts-list" class="admin-list"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="/assets/js/admin.js"></script>
+</body>
+</html>

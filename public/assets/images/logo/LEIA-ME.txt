@@ -1,0 +1,7 @@
+COLOQUE AQUI A LOGO DO QYZHUB
+
+Arquivos aceitos: .png, .jpg, .jpeg, .webp, .svg
+Nome sugerido: logo.png
+
+O site usa o primeiro arquivo desta pasta automaticamente.
+Se não houver arquivo, aparece a letra Q no lugar da logo.

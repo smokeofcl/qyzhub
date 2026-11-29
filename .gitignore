@@ -1,0 +1,13 @@
+.env
+.env.local
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+key-pepper.txt
+node_modules/
+.vercel
+.DS_Store
+entrega/
+deploy/secrets.json
+deploy/state.json

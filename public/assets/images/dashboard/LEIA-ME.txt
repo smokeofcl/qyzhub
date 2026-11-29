@@ -1,0 +1,14 @@
+Coloque aqui a imagem do painel que aparece flutuando na Home.
+
+- Formatos aceitos: .png, .jpg, .jpeg, .webp, .svg
+- O site usa o primeiro arquivo desta pasta, em ordem alfabética.
+- Nome sugerido: painel.png
+- Sem arquivo aqui, o site mantém o painel ilustrado embutido no HTML.
+
+A inclinação é aplicada pelo wrapper .hero-visual, então vale para qualquer imagem.
+Ajuste em public/assets/css/site.css, bloco :root:
+
+  --panel-tilt-y: -7deg;   inclinação para o lado
+  --panel-tilt-z: 2.5deg;  leve rotação do plano
+
+Valores positivos em --panel-tilt-y inclinam para o outro lado.

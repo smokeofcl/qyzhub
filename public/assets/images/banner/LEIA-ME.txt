@@ -1,0 +1,7 @@
+COLOQUE AQUI O BANNER DO TOPO
+
+Arquivos aceitos: .png, .jpg, .jpeg, .webp, .svg
+Nome sugerido: banner.jpg
+
+O site usa o primeiro arquivo desta pasta como fundo do hero.
+Sem arquivo, o hero fica preto fosco.
