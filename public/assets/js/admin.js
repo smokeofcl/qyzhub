@@ -55,38 +55,33 @@ const LIFETIME_DAYS = 36500;
 
 function parseDuration(value) {
   const raw = String(value ?? '').trim().toLowerCase();
-  if (/^(lifetime|vitalicio|vitalício|eterno)$/.test(raw)) return LIFETIME_DAYS;
-  const parsed = Number(raw);
+  if (/^(life\s*time|lifetime|permanente|vitalicio|vitalício|eterno)$/.test(raw)) return LIFETIME_DAYS;
+  const parsed = Number(raw.match(/\d+/)?.[0] ?? raw);
   if (!Number.isFinite(parsed) || parsed < 1) return 30;
   return Math.min(LIFETIME_DAYS, Math.max(1, Math.round(parsed)));
 }
 
 function formatDuration(days) {
   const value = Number(days) || 0;
-  return value >= LIFETIME_DAYS ? 'lifetime' : `${value} dias`;
+  if (value >= LIFETIME_DAYS) return 'Permanente';
+  return value === 1 ? '1 dia' : `${value} dias`;
 }
 
-const KEY_IMAGE_MARKER = ' :: img=';
+function identityLabel(mode, value) {
+  if (mode !== 'roblox') return 'Livre';
+  return value ? `ID do Roblox · ${value}` : 'ID do Roblox';
+}
 
+// Notas antigas podem ter " :: img=URL"; o sufixo é descartado na leitura.
 function splitKeyNote(note) {
-  let raw = String(note ?? '');
-  let imageUrl = '';
-  const imageAt = raw.lastIndexOf(KEY_IMAGE_MARKER);
-  if (imageAt >= 0) {
-    imageUrl = raw.slice(imageAt + KEY_IMAGE_MARKER.length);
-    raw = raw.slice(0, imageAt);
-  }
-  const marker = ' :: ';
-  const at = raw.indexOf(marker);
-  if (at < 0) return { name: '', observation: raw, imageUrl };
-  return { name: raw.slice(0, at), observation: raw.slice(at + marker.length), imageUrl };
+  const raw = String(note ?? '').replace(/\s*::\s*img=\S+$/i, '');
+  const at = raw.indexOf(' :: ');
+  if (at < 0) return { name: '', observation: raw };
+  return { name: raw.slice(0, at), observation: raw.slice(at + 4) };
 }
 
-function joinKeyNote(name, observation, imageUrl = '') {
-  let value = `${String(name || '').trim()} :: ${String(observation || '').trim()}`;
-  const image = String(imageUrl || '').trim();
-  if (image) value += `${KEY_IMAGE_MARKER}${image}`;
-  return value;
+function joinKeyNote(name, observation) {
+  return `${String(name || '').trim()} :: ${String(observation || '').trim()}`;
 }
 
 function status(message, error = false) {
@@ -562,19 +557,15 @@ function renderKeys() {
   list.innerHTML = filtered.map((key) => {
     const expired = new Date(key.expires_at).getTime() <= Date.now();
     const parsed = splitKeyNote(key.note);
-    const image = /^(https?:\/\/|\/assets\/)/i.test(parsed.imageUrl)
-      ? `<img class="key-thumb" src="${escapeHtml(parsed.imageUrl)}" alt="Imagem da key">`
-      : '';
     return `
       <article class="list-card ${key.banned ? 'inactive' : ''}">
         <div class="list-top">
           <strong>${escapeHtml(key.key_code)}</strong>
           <span class="status-pill ${key.banned || expired ? 'bad' : 'ok'}">${key.banned ? 'banida' : expired ? 'expirada' : 'ativa'}</span>
         </div>
-        ${image}
-        <p class="list-meta">#${key.id} · ${escapeHtml(parsed.name || 'sem nome')} · ${escapeHtml(key.plan_name || 'sem plano')} · ${formatDuration(key.duration_days)}</p>
+        <p class="list-meta">#${key.id} · ${escapeHtml(parsed.name || 'Sem nome')} · ${escapeHtml(key.plan_name || 'Sem plano')} · ${formatDuration(key.duration_days)}</p>
         <p class="list-meta">Validade: ${formatDate(key.expires_at)} · Usos: ${key.uses}${key.max_uses ? `/${key.max_uses}` : ''}</p>
-        <p class="list-meta">Vinculação: ${escapeHtml(key.identity_mode)} ${key.identity_value ? `· ${escapeHtml(key.identity_value)}` : ''}</p>
+        <p class="list-meta">Vinculação: ${escapeHtml(identityLabel(key.identity_mode, key.identity_value))}</p>
         <p class="list-meta">Obs.: ${escapeHtml(parsed.observation || '—')} · Criada em ${formatDate(key.created_at)}</p>
         <div class="list-actions">
           <button class="mini-button" type="button" data-key-renew="${key.id}">+7 dias</button>
@@ -797,25 +788,29 @@ function bindScriptEditor() {
   });
 }
 
-function fileToDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ''));
-    reader.onerror = () => reject(new Error('Falha ao ler a imagem.'));
-    reader.readAsDataURL(file);
-  });
-}
-
 async function uploadImageFile(file, folder = 'uploads') {
   if (!file) return '';
   if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw new Error('Use PNG, JPG, WEBP ou GIF.');
-  if (file.size > 6 * 1024 * 1024) throw new Error('A imagem passa de 6 MB.');
-  const data = await fileToDataUrl(file);
-  const result = await api('/api/admin/upload', {
+  if (file.size > 4 * 1024 * 1024) throw new Error('A imagem passa de 4 MB.');
+  // Envio binário: o corpo JSON em base64 estourava o limite do Vercel.
+  const response = await fetch('/api/admin/upload', {
     method: 'POST',
-    body: JSON.stringify({ name: file.name, data, folder }),
+    headers: {
+      'Content-Type': file.type,
+      'X-Upload-Folder': folder,
+      'X-Upload-Name': encodeURIComponent(file.name),
+      ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
+    },
+    body: file,
   });
-  return result.url;
+  let payload;
+  try {
+    payload = await response.json();
+  } catch {
+    throw new Error(`Resposta inválida da API (${response.status}).`);
+  }
+  if (!response.ok || payload.ok === false) throw new Error(payload.error || payload.message || 'Falha no upload.');
+  return payload.url;
 }
 
 const IMAGE_TARGETS = {
@@ -923,80 +918,6 @@ function bindImageDrop() {
   }
 }
 
-function renderKeyImagePreview() {
-  const form = $('#key-form');
-  const zone = $('#key-image-drop');
-  const box = $('#key-image-preview-box');
-  const image = $('#key-image-preview');
-  if (!form || !zone || !box || !image) return;
-  const url = form.elements.image_url.value.trim();
-  if (url) {
-    image.src = url;
-    box.hidden = false;
-    zone.classList.add('has-image');
-  } else {
-    image.removeAttribute('src');
-    box.hidden = true;
-    zone.classList.remove('has-image');
-  }
-}
-
-async function handleKeyImageFile(file) {
-  const zone = $('#key-image-drop');
-  if (!file || !zone) return;
-  zone.classList.add('is-uploading');
-  try {
-    const url = await uploadImageFile(file, 'keys');
-    $('#key-form').elements.image_url.value = url;
-    renderKeyImagePreview();
-  } catch (error) {
-    status(error.message, true);
-  } finally {
-    zone.classList.remove('is-uploading');
-  }
-}
-
-function bindKeyImageDrop() {
-  const form = $('#key-form');
-  const zone = $('#key-image-drop');
-  const input = $('#key-image-file');
-  const clear = $('#key-image-clear');
-  if (!form || !zone || !input) return;
-  const pick = () => input.click();
-  zone.addEventListener('click', pick);
-  zone.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      pick();
-    }
-  });
-  input.addEventListener('change', async () => {
-    const file = input.files?.[0];
-    input.value = '';
-    if (file) await handleKeyImageFile(file);
-  });
-  for (const name of ['dragenter', 'dragover']) {
-    zone.addEventListener(name, (event) => {
-      event.preventDefault();
-      zone.classList.add('is-dragover');
-    });
-  }
-  for (const name of ['dragleave', 'drop']) {
-    zone.addEventListener(name, (event) => {
-      event.preventDefault();
-      zone.classList.remove('is-dragover');
-    });
-  }
-  zone.addEventListener('drop', async (event) => {
-    const file = event.dataTransfer?.files?.[0];
-    if (file) await handleKeyImageFile(file);
-  });
-  clear?.addEventListener('click', () => {
-    form.elements.image_url.value = '';
-    renderKeyImagePreview();
-  });
-}
-
 function bindEvents() {
   $$('.side-tab').forEach((button) => {
     button.addEventListener('click', () => showTab(button.dataset.tab));
@@ -1011,7 +932,6 @@ function bindEvents() {
 
   bindScriptEditor();
   bindImageDrop();
-  bindKeyImageDrop();
   bindHeroUpload('logo', 'logo');
   bindHeroUpload('dashboard', 'dashboard');
   bindHeroUpload('float', 'float');
@@ -1116,7 +1036,7 @@ function bindEvents() {
       quantity: Number(form.elements.quantity.value),
       identity_mode: form.elements.identity_mode.value,
       identity_value: form.elements.identity_value.value,
-      note: joinKeyNote(form.elements.name.value, form.elements.note.value, form.elements.image_url.value),
+      note: joinKeyNote(form.elements.name.value, form.elements.note.value),
     };
     await queueSave('Keys', async () => {
       const result = await api('/api/admin/keys', { method: 'POST', body: JSON.stringify(payload) });

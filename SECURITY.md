@@ -52,7 +52,7 @@ Revisão de 28/11/2026 sobre a build local em `qyzhub-site`. Cada item abaixo fo
     Não existe fluxo de redefinição de senha por link. A senha é definida por `ADMIN_PASSWORD` no ambiente. Se um fluxo for adicionado, a regra documentada é: token de 32 bytes, validade de 15 minutos, uso único, hash no banco e invalidação após troca.
 
 14. **Tipos e tamanhos de arquivo — implementado.**
-    A API aceita apenas JSON, com limite por rota. O editor de script limita a 8 MB e rejeita conteúdo vazio. O upload de imagem aceita só PNG, JPG, WEBP e GIF até 6 MB, exige sessão e CSRF, confere a assinatura dos bytes e gera nome de arquivo opaco; JSON com um SVG disfarçado de PNG é rejeitado. O importador aceita `.lua` e `.txt`. O servidor estático serve apenas extensões mapeadas em `MIME`; o resto cai em `application/octet-stream`.
+    A API aceita apenas JSON, com limite por rota. O editor de script limita a 8 MB e rejeita conteúdo vazio. O upload de imagem aceita só PNG, JPG, WEBP e GIF até 4 MB, exige sessão e CSRF, confere a assinatura dos bytes e gera nome de arquivo opaco; o envio é binário para não estourar o limite do Vercel, e a leitura pública passa por `/api/asset` com pasta e nome validados; JSON antigo com um SVG disfarçado de PNG continua rejeitado. O importador aceita `.lua` e `.txt`. O servidor estático serve apenas extensões mapeadas em `MIME`; o resto cai em `application/octet-stream`.
 
 15. **Debug desativado em produção — implementado.**
     Com `NODE_ENV=production`, `sendError` não devolve `details` nem stack. O `console.error` fica no log do processo, nunca na resposta.

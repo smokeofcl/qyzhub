@@ -321,9 +321,6 @@ textarea { resize: vertical; line-height: 1.55; }
   .stats-editor { grid-template-columns: 1fr 1fr 36px; }
   .form-section { grid-template-columns: 1fr; padding: 16px; }
   .form-actions .button { width: 100%; }
-  .key-name-row { grid-template-columns: 1fr; }
-  .image-drop-copy { display: grid; gap: 4px; justify-items: start; }
-  .image-drop-copy span { margin-left: 0; }
 }
 
 /* --- Formas: botões e campos sempre arredondados --- */
@@ -383,13 +380,6 @@ select { border-radius: 14px; }
 }
 .image-preview img { max-width: 100%; max-height: 180px; object-fit: contain; display: block; border-radius: 10px; }
 .flag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
-.key-name-row { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 10px; align-items: end; }
-.key-image-field .image-drop { min-height: 74px; padding: 12px; margin-top: 7px; }
-.key-image-field .image-drop-copy { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.key-image-field .image-drop-copy span { margin-left: auto; font-size: 10px; }
-.key-image-field .mini-button { margin-top: 8px; width: 100%; }
-.key-image-preview img { max-height: 120px; }
-.key-thumb { width: 100%; max-width: 140px; max-height: 140px; object-fit: contain; margin-top: 10px; border-radius: 12px; }
 .admin-split > * { min-width: 0; }
 
 /* --- Editor de código (tema escuro tipo VS Code) --- */

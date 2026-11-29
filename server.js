@@ -57,6 +57,10 @@ const UPLOAD_TYPES = {
   'image/gif': { ext: '.gif', test: (buffer) => ['GIF87a', 'GIF89a'].includes(buffer.subarray(0, 6).toString('ascii')) },
 };
 
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+const ASSET_FOLDERS = new Set(['uploads', 'logo', 'banner', 'games', 'dashboard', 'float']);
+const SINGLETON_FOLDERS = new Set(['logo', 'banner', 'dashboard', 'float']);
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -166,6 +170,7 @@ function safeImagePath(value) {
   const raw = String(value ?? '').trim().slice(0, 500);
   if (!raw) return '';
   if (raw.startsWith('/assets/')) return raw;
+  if (/^\/api\/asset\?path=/i.test(raw)) return raw;
   if (/^https:\/\//i.test(raw)) return raw;
   return '';
 }
@@ -202,6 +207,26 @@ function safeParse(raw) {
   } catch {
     throw new Error('JSON inválido.');
   }
+}
+
+function readRawBody(req, limitBytes = MAX_UPLOAD_BYTES) {
+  if (Buffer.isBuffer(req.body)) return Promise.resolve(req.body);
+  if (typeof req.body === 'string') return Promise.resolve(Buffer.from(req.body, 'binary'));
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    req.on('data', (chunk) => {
+      total += chunk.length;
+      if (total > limitBytes) {
+        reject(new Error('A imagem passa de 4 MB.'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
 }
 
 function parseCookies(req) {
@@ -530,6 +555,32 @@ async function handleApi(req, res, pathname) {
     });
   }
 
+  if (pathname === '/api/asset' && method === 'GET') {
+    const requestUrl = new URL(req.url || '/', requestOrigin(req));
+    const objectPath = requestUrl.searchParams.get('path') || '';
+    const parts = objectPath.split('/');
+    const folder = parts[0] || '';
+    const name = parts[1] || '';
+    if (parts.length !== 2 || !ASSET_FOLDERS.has(folder)
+      || !/^[A-Za-z0-9._~-]+$/.test(name) || name.includes('..')) {
+      return sendError(res, 404, 'Imagem não encontrada.');
+    }
+    try {
+      const asset = await store.downloadAsset(folder, name);
+      if (!asset) return sendError(res, 404, 'Imagem não encontrada.');
+      const contentType = asset.contentType || MIME[path.extname(name).toLowerCase()] || 'application/octet-stream';
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'Content-Length': asset.body.length,
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      return res.end(asset.body);
+    } catch (error) {
+      return sendError(res, 404, 'Imagem não encontrada.', error.message);
+    }
+  }
+
   if (pathname === '/api/loader/validate' && method === 'POST') {
     if (!originAllowed(req)) return sendError(res, 403, 'Origem não permitida.');
     const ip = clientIp(req);
@@ -667,31 +718,51 @@ async function handleApi(req, res, pathname) {
   }
 
   if (pathname === '/api/admin/upload' && method === 'POST') {
-    let body;
-    try {
-      body = await readBody(req, 9 * 1024 * 1024);
-    } catch (error) {
-      return sendError(res, 400, error.message);
+    const contentTypeHeader = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+    let buffer;
+    let mimeType;
+    let folder;
+
+    if (/^image\//.test(contentTypeHeader)) {
+      // Envio binário: evita o limite de corpo JSON do Vercel e o overhead do base64.
+      if (!UPLOAD_TYPES[contentTypeHeader]) {
+        return sendError(res, 400, 'Envie uma imagem PNG, JPG, WEBP ou GIF.');
+      }
+      try {
+        buffer = await readRawBody(req);
+      } catch (error) {
+        return sendError(res, 400, error.message);
+      }
+      mimeType = contentTypeHeader;
+      folder = String(req.headers['x-upload-folder'] || 'uploads').trim().toLowerCase();
+    } else {
+      // Compatibilidade com clientes antigos que enviavam data URL em JSON.
+      let body;
+      try {
+        body = await readBody(req, 9 * 1024 * 1024);
+      } catch (error) {
+        return sendError(res, 400, error.message);
+      }
+      const raw = String(body.data ?? '');
+      const match = raw.match(/^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=\s]+)$/);
+      if (!match) return sendError(res, 400, 'Envie uma imagem PNG, JPG, WEBP ou GIF.');
+      mimeType = match[1];
+      buffer = Buffer.from(match[2].replace(/\s+/g, ''), 'base64');
+      folder = String(body.folder ?? 'uploads').trim().toLowerCase();
     }
-    const raw = String(body.data ?? '');
-    const match = raw.match(/^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=\s]+)$/);
-    if (!match) return sendError(res, 400, 'Envie uma imagem PNG, JPG, WEBP ou GIF.');
-    const type = UPLOAD_TYPES[match[1]];
-    const buffer = Buffer.from(match[2].replace(/\s+/g, ''), 'base64');
+
+    const type = UPLOAD_TYPES[mimeType];
     if (!type || !buffer.length) return sendError(res, 400, 'Imagem inválida.');
-    if (buffer.length > 6 * 1024 * 1024) return sendError(res, 413, 'A imagem passa de 6 MB.');
+    if (buffer.length > MAX_UPLOAD_BYTES) return sendError(res, 413, 'A imagem passa de 4 MB.');
     if (!type.test(buffer)) return sendError(res, 400, 'O conteúdo do arquivo não corresponde ao formato.');
-    const ALLOWED_FOLDERS = new Set(['uploads', 'logo', 'banner', 'games', 'keys', 'dashboard', 'float']);
-    const requested = String(body.folder ?? 'uploads').trim().toLowerCase();
-    const folder = ALLOWED_FOLDERS.has(requested) ? requested : 'uploads';
+    if (!ASSET_FOLDERS.has(folder)) folder = 'uploads';
     // O "~" ordena depois de qualquer nome comum: o envio mais novo vira o escolhido.
-    const SINGLETON_FOLDERS = new Set(['logo', 'banner', 'dashboard', 'float']);
     const prefix = SINGLETON_FOLDERS.has(folder) ? '~' : '';
     const filename = `${prefix}img-${Date.now()}-${sec.sha256(buffer).slice(0, 12)}${type.ext}`;
 
     let url;
     try {
-      url = await store.uploadAsset(filename, buffer, match[1], folder);
+      url = await store.uploadAsset(filename, buffer, mimeType, folder);
     } catch (error) {
       return sendError(res, 502, 'Falha ao salvar a imagem.', error.message);
     }

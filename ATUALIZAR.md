@@ -43,6 +43,9 @@ Só estes mudaram. Se for subir manualmente, são eles:
 ```
 api/bootstrap-data.js
 bootstrap/qyzhub.luau
+lib/supabase.js
+lib/store-sqlite.js
+lib/store-supabase.js
 public/admin.html
 public/assets/css/admin.css
 public/assets/js/admin.js
@@ -51,6 +54,8 @@ sql/schema.sql
 qyzhub.luau
 ATUALIZAR.md
 DEPLOY.md
+README.md
+SECURITY.md
 ```
 
 ---
@@ -65,6 +70,10 @@ DEPLOY.md
   nova sempre vence a anterior.
 - No hover das áreas de imagem, `png,jpg` fica alinhado à direita. A prévia
   aparece fora da área, sem preenchimento automático dentro do hover.
+- Upload binário até 4 MB. O envio em base64 estourava o limite do Vercel e
+  fazia a imagem parecer que não subia.
+- As imagens são servidas por `/api/asset`, então funcionam mesmo com o bucket
+  privado e não dependem de URL pública do Supabase.
 
 **Painel → Jogos**
 
@@ -72,19 +81,20 @@ DEPLOY.md
 
 **Painel → Planos**
 
-- Ordem dos campos: `Nome`, `Duração [dias - lifetime]`, `Preço`,
-  `Itens incluídos`, `posição`, `[destaque]`, `[ativo]`.
-- `lifetime` virou duração válida em planos, keys e renovação.
+- Ordem dos campos: `Nome`, `Duração`, `Preço`, `Itens incluídos`, `posição`,
+  `[destaque]`, `[ativo]`.
+- `Duração` aceita número de dias, `lifetime` ou `permanente`.
 - Sem gravação automática: o que estiver no formulário só é enviado ao clicar
   em **Salvar**.
 
 **Painel → Keys**
 
 - Ordem dos campos: `Nome`, `Plano`, duração derivada do plano, `quantidade`,
-  `vinculação [livre ou ID do Roblox]`, `observação`.
-- Área de imagem ao lado do **Nome**, com o mesmo clique/arraste das outras
-  áreas. A imagem vai junto da key e aparece no card da lista.
-- Busca por nome, key ou observação.
+  `vinculação`, `observação`.
+- Sem área de imagem na key. A key é só licença, código e vínculo.
+- Rótulos e placeholders revisados; a lista mostra `Livre` ou
+  `ID do Roblox · <id>` em vez do valor técnico.
+- Busca por nome, código ou observação.
 - Sem gravação automática: a key só é criada ao clicar em **Gerar keys**.
 
 **Painel → Script**
@@ -98,9 +108,9 @@ DEPLOY.md
 
 **Bootstrap Roblox**
 
-- Fonte um pouco maior na tela de key.
-- Logo do painel em `rbxassetid://119118104035779`, ao lado do título e do
-  campo de key.
+- Fonte maior na tela de key: título, subtítulo, campo, botão e status.
+- Logo `rbxassetid://119118104035779` ao lado do título e do campo de key.
+- Logo enviada em **Geral** também aparece no cabeçalho do painel.
 - Snippet de entrada no próprio host:
   `loadstring(game:HttpGet("https://qyzhub.vercel.app/qyzhub.luau"))()`.
 

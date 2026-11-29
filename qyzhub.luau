@@ -136,7 +136,7 @@ local function makeGui()
     gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
     local card = Instance.new("Frame")
-    card.Size = UDim2.fromOffset(420, 268)
+    card.Size = UDim2.fromOffset(460, 300)
     card.Position = UDim2.fromScale(0.5, 0.5)
     card.AnchorPoint = Vector2.new(0.5, 0.5)
     card.BackgroundColor3 = CONFIG.background
@@ -167,30 +167,30 @@ local function makeGui()
     logoCorner.Parent = logo
 
     local title = Instance.new("TextLabel")
-    title.Size = UDim2.new(1, -112, 0, 34)
+    title.Size = UDim2.new(1, -112, 0, 40)
     title.Position = UDim2.fromOffset(104, 26)
     title.BackgroundTransparency = 1
     title.Font = Enum.Font.GothamBold
-    title.TextSize = 22
+    title.TextSize = 26
     title.TextColor3 = CONFIG.accent
     title.TextXAlignment = Enum.TextXAlignment.Left
     title.Text = CONFIG.title
     title.Parent = card
 
     local subtitle = Instance.new("TextLabel")
-    subtitle.Size = UDim2.new(1, -112, 0, 20)
-    subtitle.Position = UDim2.fromOffset(104, 64)
+    subtitle.Size = UDim2.new(1, -112, 0, 24)
+    subtitle.Position = UDim2.fromOffset(104, 70)
     subtitle.BackgroundTransparency = 1
     subtitle.Font = Enum.Font.Gotham
-    subtitle.TextSize = 14
+    subtitle.TextSize = 16
     subtitle.TextColor3 = Color3.fromRGB(130, 130, 130)
     subtitle.TextXAlignment = Enum.TextXAlignment.Left
     subtitle.Text = "Insira sua key para continuar"
     subtitle.Parent = card
 
     local inputFrame = Instance.new("Frame")
-    inputFrame.Size = UDim2.new(1, -48, 0, 46)
-    inputFrame.Position = UDim2.fromOffset(24, 104)
+    inputFrame.Size = UDim2.new(1, -48, 0, 50)
+    inputFrame.Position = UDim2.fromOffset(24, 112)
     inputFrame.BackgroundColor3 = CONFIG.surface
     inputFrame.BorderSizePixel = 0
     inputFrame.Parent = card
@@ -204,7 +204,7 @@ local function makeGui()
     input.Position = UDim2.fromOffset(12, 0)
     input.BackgroundTransparency = 1
     input.Font = Enum.Font.Gotham
-    input.TextSize = 15
+    input.TextSize = 17
     input.TextColor3 = CONFIG.accent
     input.PlaceholderText = "QYZHUB-XXXX-XXXX-XXXX"
     input.PlaceholderColor3 = Color3.fromRGB(90, 90, 90)
@@ -214,13 +214,13 @@ local function makeGui()
     input.Parent = inputFrame
 
     local button = Instance.new("TextButton")
-    button.Size = UDim2.new(1, -48, 0, 46)
-    button.Position = UDim2.fromOffset(24, 164)
+    button.Size = UDim2.new(1, -48, 0, 50)
+    button.Position = UDim2.fromOffset(24, 178)
     button.BackgroundColor3 = CONFIG.accent
     button.BorderSizePixel = 0
     button.AutoButtonColor = false
     button.Font = Enum.Font.GothamBold
-    button.TextSize = 15
+    button.TextSize = 17
     button.TextColor3 = CONFIG.background
     button.Text = "Ativar"
     button.Parent = card
@@ -230,11 +230,11 @@ local function makeGui()
     buttonCorner.Parent = button
 
     local status = Instance.new("TextLabel")
-    status.Size = UDim2.new(1, -48, 0, 22)
-    status.Position = UDim2.fromOffset(24, 224)
+    status.Size = UDim2.new(1, -48, 0, 26)
+    status.Position = UDim2.fromOffset(24, 246)
     status.BackgroundTransparency = 1
     status.Font = Enum.Font.Gotham
-    status.TextSize = 13
+    status.TextSize = 15
     status.TextColor3 = Color3.fromRGB(120, 120, 120)
     status.TextXAlignment = Enum.TextXAlignment.Left
     status.Text = ""

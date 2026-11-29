@@ -71,6 +71,9 @@ function jsonResponse(body, { status = 200, headers = {} } = {}) {
     async text() {
       return body === null || body === undefined ? '' : JSON.stringify(body);
     },
+    async arrayBuffer() {
+      return new Uint8Array([1, 2, 3]).buffer;
+    },
   };
 }
 
@@ -200,14 +203,24 @@ const session = await store.sessionExists('token-de-teste');
 check(session === true, 'sessionExists() valida expiracao');
 
 const uploadedUrl = await store.uploadAsset('img.png', new Uint8Array([1, 2, 3]), 'image/png', 'dashboard');
-check(uploadedUrl.includes('/storage/v1/object/public/assets/dashboard/img.png'), 'uploadAsset() respeita a pasta e devolve URL publica');
+check(
+  uploadedUrl === '/api/asset?path=dashboard%2Fimg.png',
+  'uploadAsset() respeita a pasta e devolve URL pelo próprio host',
+);
+
+const downloaded = await store.downloadAsset('logo', 'logo.png');
+check(
+  downloaded.body.length === 3
+  && calls.some((c) => c.method === 'GET' && c.url.includes('/storage/v1/object/assets/logo/logo.png')),
+  'downloadAsset() busca o objeto com a service_role key',
+);
 
 const listed = await store.listAssets('logo');
 check(
   listed.length === 2
   && listed[0].name === 'banner.png'
-  && listed[1].url.includes('/public/assets/logo/logo.png'),
-  'listAssets() ordena por nome e monta URL do bucket',
+  && listed[1].url === '/api/asset?path=logo%2Flogo.png',
+  'listAssets() ordena por nome e monta URL do proxy',
 );
 
 await store.applyConfig({ version: 1, settings, games, plans: [] });

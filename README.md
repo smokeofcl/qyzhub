@@ -181,7 +181,7 @@ Formatos aceitos: `.png`, `.jpg`, `.jpeg`, `.webp`, `.svg`.
 - A inclinação fica em `:root` no `site.css`: `--panel-tilt-y: -7deg` e `--panel-tilt-z: 2.5deg`.
 - Em `games/`, o nome do arquivo pode ser igual ao título do jogo. Exemplo: `Blox Fruits` → `blox-fruits.png`.
 - Sem imagem de jogo, o card aparece cinza com `SEM IMAGEM`.
-- No painel, a imagem do jogo vai em um dropzone: clique abre o seletor de arquivos, arrastar também funciona. PNG, JPG, WEBP e GIF até 6 MB são enviados para `public/assets/uploads/` e gravados no jogo. Botões do painel usam bordas arredondadas.
+- No painel, a imagem do jogo vai em um dropzone: clique abre o seletor de arquivos, arrastar também funciona. PNG, JPG, WEBP e GIF até 4 MB são enviados como binário e gravados no jogo. Botões do painel usam bordas arredondadas.
 
 ## Painel administrativo
 
@@ -189,8 +189,8 @@ Cinco seções, sem abas Config ou Eventos: **Geral**, **Jogos**, **Planos**, **
 
 - Geral: textos, estatísticas, contato e logo do site; cada `input` dispara gravação debounced no SQLite. Os rótulos salvos são os exibidos na home. `Jogos Ativos` e `Jogadores Registrados` são calculados ao vivo: o primeiro conta jogos ativos, o segundo conta todas as keys em `license_keys`. No painel esses dois campos aparecem como somente leitura; `Suporte 24/7h` fica `24/7`.
 - Jogos: novo registro é criado ao sair do campo de título ou ao enviar o formulário; edições subsequentes gravam sozinhas.
-- Planos: ordem exata dos campos — `Nome`, `Duração [dias - lifetime]`, `Preço`, `Itens incluídos`, `posição`, `[destaque]`, `[ativo]`. Só grava ao clicar em **Salvar**.
-- Keys: `Nome` para busca, `Plano`, duração derivada do plano, `quantidade`, vinculação livre/ID do Roblox e `observação`, com área de imagem ao lado do nome. Só cria ao clicar em **Gerar keys**. Renovação, banimento e exclusão são imediatos.
+- Planos: ordem exata dos campos — `Nome`, `Duração`, `Preço`, `Itens incluídos`, `posição`, `[destaque]`, `[ativo]`. `Duração` aceita dias, `lifetime` ou `permanente`. Só grava ao clicar em **Salvar**.
+- Keys: `Nome` para busca, `Plano`, duração derivada do plano, `quantidade`, vinculação livre/ID do Roblox e `observação`, sem área de imagem. Só cria ao clicar em **Gerar keys**. Renovação, banimento e exclusão são imediatos.
 - Script: editor com gutter, destaque de sintaxe Lua (paleta dark+ do VS Code), Tab de dois espaços, rascunho no `localStorage` e publicação explícita.
 - Textos e números usam `Montserrat 500`, fundo preto, superfícies `#060606` e `#0D0D0D`. Um único raio de card, um par de botões e margens iguais.
 
@@ -241,6 +241,8 @@ Público:
 
 - `GET /api/site` — conteúdo da vitrine.
 - `GET /api/health` — healthcheck.
+- `GET /api/assets` — imagens publicadas no storage.
+- `GET /api/asset?path=logo%2Farquivo.png` — imagem servida pelo próprio host.
 - `GET /script` — mensagem padrão, sem código.
 - `GET /loader.lua` — loader Lua.
 - `GET /qyzhub.luau` — bootstrap público (pede a key, valida e executa o payload). É este arquivo que vai para o raw do GitHub.
@@ -258,7 +260,7 @@ Corpo:
 Admin, todos exigem cookie de sessão:
 
 - `GET /api/admin/bootstrap`
-- `POST /api/admin/upload` — `{ "data": "data:image/png;base64,..." }`, responde `{ url, size }`
+- `POST /api/admin/upload` — binário com `Content-Type` da imagem, `X-Upload-Folder` e `X-Upload-Name`; responde `{ url, size }`
 - `PUT /api/admin/settings`
 - `POST|PUT|DELETE /api/admin/games[/:id]`
 - `POST|PUT|DELETE /api/admin/plans[/:id]`

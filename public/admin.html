@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/site.css?v=20261129f">
-  <link rel="stylesheet" href="/assets/css/admin.css?v=20261129f">
+  <link rel="stylesheet" href="/assets/css/site.css?v=20261129g">
+  <link rel="stylesheet" href="/assets/css/admin.css?v=20261129g">
 </head>
 <body class="admin-body m-enter">
   <a class="skip-link" href="#admin-main">Pular para o painel</a>
@@ -143,7 +143,7 @@
               <input id="float-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
             </div>
           </div>
-          <p class="field-hint">PNG, JPG, WEBP ou GIF até 6 MB. Enviar outra imagem substitui a anterior.</p>
+          <p class="field-hint">PNG, JPG, WEBP ou GIF até 4 MB. Enviar outra imagem substitui a anterior.</p>
         </section>
       </section>
 
@@ -238,8 +238,9 @@
               <span class="card-kicker">vendas</span>
             </div>
             <input type="hidden" name="id">
-            <label class="field">Nome<input name="name" maxlength="120" placeholder="30 dias"></label>
-            <label class="field">Duração [dias - lifetime]<input name="duration_days" type="text" value="30" placeholder="30 ou lifetime" spellcheck="false"></label>
+            <label class="field">Nome<input name="name" maxlength="120" placeholder="Ex.: Mensal"></label>
+            <label class="field">Duração<input name="duration_days" type="text" value="30" placeholder="30, lifetime ou permanente" spellcheck="false"></label>
+            <p class="field-hint full">Use <code>lifetime</code> ou <code>permanente</code> para duração sem expiração.</p>
             <label class="field">Preço (R$)<input name="price" type="number" min="0" step="0.01" value="39.90"></label>
             <label class="field">Itens incluídos (um por linha)<textarea name="features" rows="5"></textarea></label>
             <label class="field">Posição<input name="position" type="number" min="0" max="9999" value="999"></label>
@@ -269,7 +270,7 @@
           <div>
             <p class="eyebrow">LICENÇAS</p>
             <h2 id="keys-title">Keys</h2>
-            <p class="panel-sub">Geração, renovação e bloqueio de licenças.</p>
+            <p class="panel-sub">Emita, renove e bloqueie licenças.</p>
           </div>
         </div>
         <div class="admin-split">
@@ -278,38 +279,21 @@
               <h3>Gerar keys</h3>
               <span class="card-kicker">licenças</span>
             </div>
-            <div class="key-name-row">
-              <label class="field">Nome<input name="name" maxlength="120" placeholder="Nome para facilitar a busca"></label>
-              <div class="field key-image-field">
-                <span>Imagem</span>
-                <div class="image-drop image-drop-compact" id="key-image-drop" role="button" tabindex="0" aria-label="Clique ou arraste a imagem da key">
-                  <div class="image-drop-copy">
-                    <strong>Imagem</strong>
-                    <span>png,jpg</span>
-                  </div>
-                </div>
-                <div class="image-preview key-image-preview" id="key-image-preview-box" hidden>
-                  <img id="key-image-preview" alt="Prévia da imagem da key">
-                </div>
-                <input type="hidden" name="image_url">
-                <input id="key-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
-                <button class="mini-button" id="key-image-clear" type="button">Remover imagem</button>
-              </div>
-            </div>
+            <label class="field">Nome<input name="name" maxlength="120" placeholder="Ex.: Cliente Minecraft"></label>
             <label class="field">Plano<select name="plan_id" id="key-plan-select"></select></label>
             <label class="field">Duração<input name="duration_days" id="key-duration" type="text" value="30 dias" readonly></label>
             <label class="field">Quantidade<input name="quantity" type="number" min="1" max="25" value="1"></label>
             <label class="field">Vinculação<select name="identity_mode" id="key-identity-mode">
               <option value="any">Livre</option>
-              <option value="roblox">ID do Roblox</option>
+              <option value="roblox">Vincular ao ID do Roblox</option>
             </select></label>
-            <label class="field" id="key-identity-value-field" hidden>ID do Roblox<input name="identity_value" maxlength="256" placeholder="Só esta pessoa poderá usar a key"></label>
-            <label class="field">Observação<input name="note" maxlength="500"></label>
+            <label class="field" id="key-identity-value-field" hidden>ID do Roblox<input name="identity_value" maxlength="256" placeholder="ID do usuário destinatário"></label>
+            <label class="field">Observação<input name="note" maxlength="500" placeholder="Ex.: renovação automática"></label>
             <button class="button button-primary" type="submit">Gerar keys</button>
             <pre class="issued" id="issued-keys" hidden></pre>
           </form>
           <div>
-            <input id="key-search" class="search" type="search" placeholder="Buscar por nome, key ou observação" aria-label="Buscar por nome, key ou observação">
+            <input id="key-search" class="search" type="search" placeholder="Buscar por nome, código ou observação" aria-label="Buscar por nome, código ou observação">
             <div id="keys-list" class="admin-list keys-list"></div>
           </div>
         </div>
@@ -352,6 +336,6 @@
     </div>
   </main>
 
-  <script src="/assets/js/admin.js?v=20261129f"></script>
+  <script src="/assets/js/admin.js?v=20261129g"></script>
 </body>
 </html>

@@ -65,7 +65,8 @@ Isso cria as 10 tabelas, índices, RLS fechado, seeds e as 3 funções (`consume
 
 1. Menu esquerdo → **Storage** → **New bucket**.
 2. Nome: `assets`
-3. Marque **Public bucket**.
+3. Pode deixar **privado**: o painel lê as imagens por `/api/asset` com a
+   `service_role`. Se marcar público, também funciona.
 4. **Create bucket**.
 
 Dentro dele o painel cria/usa as pastas `logo/`, `banner/`, `games/`, `dashboard/` e `uploads/` automaticamente.
