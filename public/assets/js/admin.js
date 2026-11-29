@@ -553,7 +553,7 @@ function renderScripts() {
         <div class="raw-block">
           <span class="raw-label">Link público (raw)</span>
           <div class="raw-row">
-            <input class="mono-field" data-raw-url value="${escapeHtml(rawUrl)}" readonly aria-label="Link raw do script">
+            <input class="mono-field" data-raw-url value="${escapeHtml(rawUrl)}" readonly aria-label="Link raw do script (somente a URL, sem o trecho final do snippet)">
             <button class="mini-button" type="button" data-copy-raw="url">Copiar link</button>
             <button class="mini-button" type="button" data-copy-raw="snippet">Copiar snippet</button>
             <a class="mini-button" data-raw-open href="${escapeHtml(rawUrl)}" target="_blank" rel="noopener">Abrir raw</a>
@@ -561,7 +561,7 @@ function renderScripts() {
           <label class="raw-snippet-label">Snippet pronto
             <textarea class="mono-field" data-raw-snippet rows="2" readonly spellcheck="false">${escapeHtml(snippet)}</textarea>
           </label>
-          <p class="raw-hint">Cole este snippet no executor. Ele entrega o bootstrap; o código do hub só sai com key válida.</p>
+          <p class="raw-hint">Para abrir no navegador, use <strong>Copiar link</strong> ou <strong>Abrir raw</strong> — copie só a URL, sem o <code>"))()</code> do snippet. Cole o snippet inteiro no executor.</p>
         </div>
       ` : ''}
       <div class="list-actions">
@@ -1052,7 +1052,15 @@ function bindEvents() {
     saveScriptDraft();
   });
 
+  // Clique no campo seleciona so a URL, sem o "))()" do snippet.
+  $('#scripts-list').addEventListener('focusin', (event) => {
+    const field = event.target.closest('[data-raw-url], [data-raw-snippet]');
+    if (field) field.select();
+  });
+
   $('#scripts-list').addEventListener('click', async (event) => {
+    const field = event.target.closest('[data-raw-url], [data-raw-snippet]');
+    if (field) field.select();
     const copy = event.target.closest('[data-copy-raw]');
     if (copy) {
       const card = copy.closest('[data-script-card]');
