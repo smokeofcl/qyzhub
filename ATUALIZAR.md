@@ -70,10 +70,10 @@ ATUALIZAR.md
 
 **Painel → Script**
 
-- Novo bloco **Link público (raw)** com:
-  - URL do arquivo que o jogador usa.
-  - Snippet já pronto: `loadstring(game:HttpGet("URL"))()`.
-  - Botões **Copiar link** e **Copiar snippet**.
+- Sem card solto no topo: o link raw aparece **dentro do card da versão ativa**
+  no histórico, com o campo já preenchido e os botões **Copiar link** e
+  **Copiar snippet** (`loadstring(game:HttpGet("URL"))()`).
+- Se nenhuma versão estiver ativa, o bloco aparece no primeiro card do histórico.
 
 **Site**
 

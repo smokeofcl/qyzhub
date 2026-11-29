@@ -130,24 +130,11 @@ function setPayload(payload) {
   state.entryUrl = payload.entry_url || '';
   state.entrySnippet = payload.entry_snippet || '';
   renderAll();
-  renderEntryBlock();
 }
 
 async function bootstrap() {
   setPayload(await api('/api/admin/bootstrap'));
   await loadHeroAssets();
-}
-
-function renderEntryBlock() {
-  const url = $('#entry-url');
-  const snippet = $('#entry-snippet');
-  const open = $('#open-entry-url');
-  if (url) url.value = state.entryUrl;
-  if (snippet) snippet.value = state.entrySnippet;
-  if (open) {
-    if (state.entryUrl) open.href = state.entryUrl;
-    else open.removeAttribute('href');
-  }
 }
 
 async function copyText(value, label) {
@@ -552,13 +539,26 @@ function renderScripts() {
     list.innerHTML = '<div class="list-card">Nenhuma versão publicada.</div>';
     return;
   }
+  const rawUrl = state.entryUrl || '';
+  const rawTarget = state.scripts.find((script) => script.active) || state.scripts[0];
   list.innerHTML = state.scripts.map((script) => `
-    <article class="list-card ${script.active ? '' : 'inactive'}">
+    <article class="list-card ${script.active ? '' : 'inactive'}" data-script-card="${script.id}">
       <div class="list-top">
         <strong>#${script.id} · ${escapeHtml(script.version)}</strong>
         <span class="status-pill ${script.active ? 'ok' : 'bad'}">${script.active ? 'ativo' : 'arquivado'}</span>
       </div>
       <p class="list-meta">${script.size.toLocaleString('pt-BR')} caracteres · ${formatDate(script.created_at)}</p>
+      ${script.id === rawTarget?.id && rawUrl ? `
+        <div class="raw-block">
+          <span class="raw-label">Link público (raw)</span>
+          <div class="raw-row">
+            <input class="mono-field" data-raw-url value="${escapeHtml(rawUrl)}" readonly aria-label="Link raw do script">
+            <button class="mini-button" type="button" data-copy-raw="url">Copiar link</button>
+            <button class="mini-button" type="button" data-copy-raw="snippet">Copiar snippet</button>
+          </div>
+          <p class="raw-hint">Entrega o bootstrap, não o código. O script real só sai com key válida.</p>
+        </div>
+      ` : ''}
       <div class="list-actions">
         <button class="mini-button" type="button" data-script-load="${script.id}">Carregar no editor</button>
         ${script.active ? '' : `<button class="mini-button" type="button" data-script-activate="${script.id}">Ativar</button>`}
@@ -882,9 +882,6 @@ function bindEvents() {
   bindHeroUpload('dashboard', 'dashboard');
   bindHeroUpload('float', 'float');
 
-  $('#copy-entry-url').addEventListener('click', () => copyText(state.entryUrl, 'Link'));
-  $('#copy-entry-snippet').addEventListener('click', () => copyText(state.entrySnippet, 'Snippet'));
-
   $('#settings-form').addEventListener('input', scheduleSettings);
   $('#settings-form').addEventListener('change', scheduleSettings);
   $('#stats-editor').addEventListener('input', scheduleSettings);
@@ -1051,6 +1048,14 @@ function bindEvents() {
   });
 
   $('#scripts-list').addEventListener('click', async (event) => {
+    const copy = event.target.closest('[data-copy-raw]');
+    if (copy) {
+      const card = copy.closest('[data-script-card]');
+      const url = card?.querySelector('[data-raw-url]')?.value || '';
+      const snippet = `loadstring(game:HttpGet("${url}"))()`;
+      copyText(copy.dataset.copyRaw === 'snippet' ? snippet : url, copy.dataset.copyRaw === 'snippet' ? 'Snippet' : 'Link');
+      return;
+    }
     const load = event.target.closest('[data-script-load]');
     const activate = event.target.closest('[data-script-activate]');
     const remove = event.target.closest('[data-script-delete]');

@@ -167,7 +167,7 @@ textarea { resize: vertical; line-height: 1.55; }
 .form-section legend { padding: 0 8px; color: #ffffff; font-size: 13px; font-weight: 800; letter-spacing: 0.02em; }
 .field-hint { margin: 0; color: var(--admin-muted-2); font-size: 11px; line-height: 1.5; }
 .mono-field { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
-.card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 2px; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 2px; }
 .card-head h3 { margin: 0; font-size: 18px; }
 .card-kicker { color: var(--admin-muted-2); font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 .switch {
@@ -292,9 +292,16 @@ textarea { resize: vertical; line-height: 1.55; }
 
 @media (max-width: 900px) {
   .admin-shell { grid-template-columns: 1fr; gap: 20px; }
-  .admin-sidebar { position: static; grid-auto-flow: column; overflow-x: auto; padding: 10px; }
+  .admin-sidebar {
+    position: static;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px;
+    overflow: visible;
+  }
   .sidebar-head { display: none; }
-  .side-tab { white-space: nowrap; }
+  .side-tab { white-space: nowrap; text-align: center; padding: 10px 4px; font-size: 12px; }
   .side-tab:hover { transform: none; }
   .form-grid, .admin-split, .config-grid { grid-template-columns: 1fr; }
   .panel-head { align-items: start; flex-direction: column; }
@@ -438,11 +445,39 @@ select { border-radius: 14px; }
   .code-stage textarea#script-content { font-size: 12px; }
 }
 
-/* Imagens do topo e link publico do script */
+/* Imagens do topo */
 .hero-assets { margin-top: 22px; }
 .asset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .asset-grid .image-drop { min-height: 180px; }
-.script-public { margin-top: 22px; }
+
+/* Link raw dentro do card da versão ativa */
+.raw-block {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--admin-line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.raw-label {
+  display: block;
+  color: var(--admin-muted-2);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.raw-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.raw-row input { margin-top: 0; min-width: 0; }
+.raw-hint { margin: 8px 0 0; color: var(--admin-muted-2); font-size: 11px; line-height: 1.5; }
+
 @media (max-width: 720px) {
   .asset-grid { grid-template-columns: 1fr; }
+  .raw-row { grid-template-columns: 1fr; }
+  .raw-row .mini-button { width: 100%; }
 }
