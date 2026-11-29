@@ -17,6 +17,13 @@ end)
 local LocalPlayer = Players.LocalPlayer
 local playerGui = LocalPlayer:WaitForChild("PlayerGui")
 
+local UO = UDim2.fromOffset
+local VEHICLE_FLY_SPEED_CAP = 150
+local KEY_API_URL = "https://qyzhub.vercel.app/api/loader/validate"
+local EspDrawings = {}
+local KeyUI = {}
+local KeyEstado = { Validando = false, Validada = false, Key = "", Versao = "", Expira = "" }
+
 local appAlive = true
 local painel = nil
 
@@ -1016,7 +1023,8 @@ local function installWallbangHook()
     discoverGunRemotes()
     if next(wallbangRemotes) == nil then return false end
 
-    local ok, original = pcall(hookmetamethod, game, "__namecall", function(self, ...)
+    local originalNamecall
+    local ok, anterior = pcall(hookmetamethod, game, "__namecall", function(self, ...)
         local args = { ... }
         local metodo = type(getnamecallmethod) == "function" and getnamecallmethod() or ""
         if AimbotConfig.Wallbang and appAlive and wallbangRemotes[self]
@@ -1036,13 +1044,14 @@ local function installWallbangHook()
                     break
                 end
             end
-            return original(self, table.unpack(args))
+            return originalNamecall(self, table.unpack(args))
         end
-        return original(self, ...)
+        return originalNamecall(self, ...)
     end)
 
-    if ok and original then
-        wallbangOriginalNamecall = original
+    if ok and anterior then
+        originalNamecall = anterior
+        wallbangOriginalNamecall = anterior
         wallbangHookActive = true
         return true
     end
@@ -1340,7 +1349,6 @@ end
 -- [ Vehicle Speed % ] -- / Altera MaxSpeed do carro (client-side)
 -- Implementacao: hooka o valor MaxSpeed.Value do Stats do carro que o LocalPlayer esta dirigindo
 -- nao cria nova connection a cada frame - so uma unica connection que re-aplica quando muda
-local VEHICLE_FLY_SPEED_CAP = 150
 local vehicleSpeedOriginal = {}
 
 function applyVehicleSpeed()
@@ -2343,6 +2351,7 @@ local ABAS = {
     { Nome = "Combat", Marcador = "FOV" },
     { Nome = "Performance", Marcador = "Performance" },
     { Nome = "Others", Marcador = "Others" },
+    { Nome = "KEY", Marcador = "Key Status" },
 }
 
 -- [ script ] -- / tempos, cores e medidas de cada parte do painel
@@ -2949,14 +2958,13 @@ function Painel:_criarSlider(quadro)
         rotulo.TextWrapped = false
         rotulo.RichText = true
         rotulo.TextSize = config.TamanhoTexto
-        -- Numero na frente e com largura propria: antes o ancoramento
-        -- a direita empurrava o texto para cima do trilho do slider.
-        rotulo.ZIndex = 20
-        rotulo.TextXAlignment = Enum.TextXAlignment.Right
+        -- O numero acompanha a bola e fica logo acima do trilho.
+        -- Largura fixa e centro na bola evitam cortar em valores de 4 digitos.
+        rotulo.ZIndex = 30
+        rotulo.TextXAlignment = Enum.TextXAlignment.Center
         rotulo.TextYAlignment = Enum.TextYAlignment.Center
-        rotulo.AnchorPoint = Vector2.new(1, 0.5)
-        rotulo.Size = UDim2.new(0, 140, 0, math.max(rotulo.Size.Y.Offset, 44))
-        rotulo.Position = UDim2.fromOffset(linha.Size.X.Offset - config.MargemDireita, linha.Size.Y.Offset / 2)
+        rotulo.AnchorPoint = Vector2.new(0.5, 0.5)
+        rotulo.Size = UDim2.new(0, 160, 0, 34)
 
         textoValor = function(valor)
             return string.format('<font color="%s">%d</font><font color="%s">/%d</font>', corValor, valor, corMaximo, maximo)
@@ -2969,9 +2977,11 @@ function Painel:_criarSlider(quadro)
         controle.Valor = valor
 
         local alfa = if maximo > 0 then valor / maximo else 0
-        bola.Position = UDim2.new(0, meia + alfa * curso, bola.Position.Y.Scale, bola.Position.Y.Offset)
+        local xBola = meia + alfa * curso
+        bola.Position = UDim2.new(0, xBola, bola.Position.Y.Scale, bola.Position.Y.Offset)
         if rotulo and textoValor then
             rotulo.Text = textoValor(valor)
+            rotulo.Position = UDim2.fromOffset(quadro.Position.X.Offset + xBola, quadro.Position.Y.Offset - 24)
         end
 
         if mudou and not silencioso then
@@ -4103,30 +4113,30 @@ local function criarInterface()
     n("TextLabel", 8, "Name", { P = UO(228, 63), S = UO(94, 37), Z = 2, BT = 1, T = "Name", TC = G(1), TS = 34, F = F("Bold") })
     n("TextLabel", 8, "Username", { P = UO(262, 100), S = UO(162, 37), Z = 3, BT = 1, T = "Username", TC = G(0.698), TS = 34, TextTransparency = 0.55, F = F("Bold") })
     n("ImageLabel", 8, "imagemlabel", { P = UO(85, 82), S = UO(131, 130), Z = 4, BT = 1, IC = G(0.851) })
-    n("TextButton", 5, "Others", { P = UO(275, 807), S = UO(492, 103), Z = 3, BT = 1 })
-    n("Frame", 14, "Background", { P = UO(246, 52), S = UO(492, 103), BC = G(0), BT = 0.55 })
+    n("TextButton", 5, "Others", { P = UO(275, 715), S = UO(492, 92), Z = 3, BT = 1 })
+    n("Frame", 14, "Background", { P = UO(246, 46), S = UO(492, 92), BC = G(0), BT = 0.55 })
     n("UICorner", 15, nil, { CR = 20 })
-    n("TextLabel", 14, "Others", { P = UO(88, 52), S = UO(106, 37), Z = 2, BT = 1, T = "Others", TC = G(0.698), TS = 34, F = F("SemiBold") })
-    n("TextButton", 5, "Performance", { P = UO(275, 693), S = UO(492, 103), Z = 4, BT = 1 })
-    n("Frame", 18, "Background", { P = UO(246, 52), S = UO(492, 103), BC = G(0), BT = 0.55 })
+    n("TextLabel", 14, "Others", { P = UO(88, 46), S = UO(106, 37), Z = 2, BT = 1, T = "Others", TC = G(0.698), TS = 34, F = F("SemiBold") })
+    n("TextButton", 5, "Performance", { P = UO(275, 613), S = UO(492, 92), Z = 4, BT = 1 })
+    n("Frame", 18, "Background", { P = UO(246, 46), S = UO(492, 92), BC = G(0), BT = 0.55 })
     n("UICorner", 19, nil, { CR = 20 })
-    n("TextLabel", 18, "Performance", { P = UO(136, 52), S = UO(202, 37), Z = 2, BT = 1, T = "Performance", TC = G(0.698), TS = 34, F = F("SemiBold") })
-    n("TextButton", 5, "Combat", { P = UO(275, 579), S = UO(492, 103), Z = 5, BT = 1 })
-    n("Frame", 22, "Background", { P = UO(246, 52), S = UO(492, 103), BC = G(0), BT = 0.55 })
+    n("TextLabel", 18, "Performance", { P = UO(136, 46), S = UO(202, 37), Z = 2, BT = 1, T = "Performance", TC = G(0.698), TS = 34, F = F("SemiBold") })
+    n("TextButton", 5, "Combat", { P = UO(275, 511), S = UO(492, 92), Z = 5, BT = 1 })
+    n("Frame", 22, "Background", { P = UO(246, 46), S = UO(492, 92), BC = G(0), BT = 0.55 })
     n("UICorner", 23, nil, { CR = 20 })
-    n("TextLabel", 22, "Combat", { P = UO(97, 52), S = UO(124, 37), Z = 2, BT = 1, T = "Combat", TC = G(0.698), TS = 34, F = F("SemiBold") })
-    n("TextButton", 5, "Movement", { P = UO(275, 465), S = UO(492, 103), Z = 6, BT = 1 })
-    n("Frame", 26, "Background", { P = UO(246, 52), S = UO(492, 103), BC = G(0), BT = 0.55 })
+    n("TextLabel", 22, "Combat", { P = UO(97, 46), S = UO(124, 37), Z = 2, BT = 1, T = "Combat", TC = G(0.698), TS = 34, F = F("SemiBold") })
+    n("TextButton", 5, "Movement", { P = UO(275, 409), S = UO(492, 92), Z = 6, BT = 1 })
+    n("Frame", 26, "Background", { P = UO(246, 46), S = UO(492, 92), BC = G(0), BT = 0.55 })
     n("UICorner", 27, nil, { CR = 20 })
-    n("TextLabel", 26, "Movement", { P = UO(119, 52), S = UO(167, 37), Z = 2, BT = 1, T = "Movement", TC = G(0.698), TS = 34, F = F("SemiBold") })
-    n("TextButton", 5, "Visuals", { P = UO(275, 351), S = UO(492, 103), Z = 7, BT = 1 })
-    n("Frame", 30, "Background", { P = UO(246, 52), S = UO(492, 103), BC = G(0), BT = 0.55 })
+    n("TextLabel", 26, "Movement", { P = UO(119, 46), S = UO(167, 37), Z = 2, BT = 1, T = "Movement", TC = G(0.698), TS = 34, F = F("SemiBold") })
+    n("TextButton", 5, "Visuals", { P = UO(275, 307), S = UO(492, 92), Z = 7, BT = 1 })
+    n("Frame", 30, "Background", { P = UO(246, 46), S = UO(492, 92), BC = G(0), BT = 0.55 })
     n("UICorner", 31, nil, { CR = 20 })
-    n("TextLabel", 30, "Visuals", { P = UO(89, 52), S = UO(109, 37), Z = 2, BT = 1, T = "Visuals", TC = G(0.698), TS = 34, F = F("SemiBold") })
-    n("TextButton", 5, "Dashboard", { P = UO(275, 237), S = UO(492, 103), Z = 8, BT = 1 })
-    n("Frame", 34, "Background", { P = UO(246, 52), S = UO(492, 103), BC = G(0), BT = 0.55 })
+    n("TextLabel", 30, "Visuals", { P = UO(89, 46), S = UO(109, 37), Z = 2, BT = 1, T = "Visuals", TC = G(0.698), TS = 34, F = F("SemiBold") })
+    n("TextButton", 5, "Dashboard", { P = UO(275, 205), S = UO(492, 92), Z = 8, BT = 1 })
+    n("Frame", 34, "Background", { P = UO(246, 46), S = UO(492, 92), BC = G(0), BT = 0.55 })
     n("UICorner", 35, nil, { CR = 20 })
-    n("TextLabel", 34, "Dashboard", { P = UO(120, 52), S = UO(170, 37), Z = 2, BT = 1, T = "Dashboard", TC = G(0.698), TS = 34, F = F("SemiBold") })
+    n("TextLabel", 34, "Dashboard", { P = UO(120, 46), S = UO(170, 37), Z = 2, BT = 1, T = "Dashboard", TC = G(0.698), TS = 34, F = F("SemiBold") })
     n("Frame", 5, "Search", { P = UO(285, 85), S = UO(513, 103), Z = 9, BT = 1 })
     n("Frame", 38, "Background", { P = UO(257, 52), S = UO(513, 103), BC = G(0), BT = 0.55 })
     n("UICorner", 39, nil, { CR = 15 })
@@ -5038,6 +5048,75 @@ local function criarInterface()
         criarToggleExtra(secaoPerf, "Bloom / SunRays", "Bloom / SunRays", 1007)
     end
 
+    local function novoKey(classe, indicePai, nome, props)
+        n(classe, indicePai, nome, props)
+        return lista[#lista]
+    end
+
+    local function cantoKey(objeto, raio)
+        local c = Instance.new("UICorner")
+        c.CornerRadius = U1(0, raio)
+        c.Parent = objeto
+    end
+
+    local keyBotao = novoKey("TextButton", 5, "KEY", { P = UO(275, 817), S = UO(492, 92), Z = 2, BT = 1 })
+    local indiceKeyBotao = #lista
+    novoKey("Frame", indiceKeyBotao, "Background", { P = UO(246, 46), S = UO(492, 92), BC = G(0), BT = 0.55 })
+    cantoKey(lista[#lista], 20)
+    novoKey("TextLabel", indiceKeyBotao, "KEY", { P = UO(75, 46), S = UO(120, 37), Z = 2, BT = 1, T = "KEY", TC = G(0.698), TS = 34, F = F("Bold") })
+
+    local keyPagina = novoKey("ScrollingFrame", 42, "KEY", {
+        P = UO(591, 555), S = UO(1129, 1075), Z = 3, BT = 1,
+        CanvasSize = UO(0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        ScrollBarThickness = 2, ScrollBarImageTransparency = 1,
+        ScrollingDirection = Enum.ScrollingDirection.Y,
+    })
+    local indiceKeyPagina = #lista
+
+    local keySecao = novoKey("Frame", indiceKeyPagina, "Key Status", { P = UO(564, 450), S = UO(1056, 900), BT = 1 })
+    local indiceKeySecao = #lista
+    novoKey("Frame", indiceKeySecao, "Background", { P = UO(528, 450), S = UO(1056, 900), BC = G(0), BT = 0.55 })
+    cantoKey(lista[#lista], 35)
+
+    novoKey("Fantasma", indiceKeySecao, "Logo", { P = UO(528, 150), S = UO(150, 150), Z = 4, BT = 1 })
+
+    novoKey("TextLabel", indiceKeySecao, "TituloKey", {
+        P = UO(528, 280), S = UO(760, 80), Z = 4, BT = 1,
+        T = "KEY", TC = G(1), TS = 56, F = F("Bold"),
+    })
+    novoKey("TextLabel", indiceKeySecao, "SubtituloKey", {
+        P = UO(528, 350), S = UO(860, 60), Z = 4, BT = 1,
+        T = "Ative ou verifique sua chave QyzHub", TC = G(0.698), TS = 34, F = F("SemiBold"),
+    })
+
+    local keyInput = novoKey("TextBox", indiceKeySecao, "KeyInput", {
+        P = UO(528, 470), S = UO(760, 86), Z = 5, BT = 0.85, BC = G(0.02),
+        T = "", PlaceholderText = "Digite sua key QyzHub", TC = G(1), TS = 38,
+        TextXAlignment = Enum.TextXAlignment.Center, ClearTextOnFocus = false, F = F("Bold"),
+    })
+    cantoKey(keyInput, 18)
+
+    local keyBotaoAtivar = novoKey("TextButton", indiceKeySecao, "AtivarKey", {
+        P = UO(528, 590), S = UO(420, 96), Z = 6, BT = 0.2, BC = G(0.08),
+        T = "ATIVAR KEY", TC = G(1), TS = 38, F = F("Bold"),
+    })
+    cantoKey(keyBotaoAtivar, 20)
+
+    local keyStatus = novoKey("TextLabel", indiceKeySecao, "KeyStatus", {
+        P = UO(528, 700), S = UO(920, 70), Z = 5, BT = 1,
+        T = "Aguardando key", TC = G(0.698), TS = 34, TextXAlignment = Enum.TextXAlignment.Center, F = F("SemiBold"),
+    })
+    local keyInfo = novoKey("TextLabel", indiceKeySecao, "KeyInfo", {
+        P = UO(528, 790), S = UO(920, 110), Z = 5, BT = 1,
+        T = "Roblox ID " .. tostring(LocalPlayer.UserId), TC = G(0.55), TS = 30,
+        TextXAlignment = Enum.TextXAlignment.Center, TextWrapped = true, F = F("Bold"),
+    })
+
+    KeyUI.Input = keyInput
+    KeyUI.Button = keyBotaoAtivar
+    KeyUI.Status = keyStatus
+    KeyUI.Info = keyInfo
+
     return lista[1], lista[2]
 end
 
@@ -5093,6 +5172,75 @@ end
 
 painel = Painel.new(raiz)
 
+-- [ KEY ] -- / validacao dentro do painel, sem expor o script publico
+local COR_KEY_OK = Color3.fromRGB(50, 230, 80)
+local COR_KEY_ERRO = Color3.fromRGB(255, 80, 80)
+local COR_KEY_ESPERA = Color3.fromRGB(255, 220, 0)
+
+local function definirStatusKey(texto, cor)
+    if not KeyUI.Status then return end
+    KeyUI.Status.Text = texto
+    KeyUI.Status.TextColor3 = cor or Color3.new(0.698, 0.698, 0.698)
+end
+
+local function validarKeyHub()
+    if KeyEstado.Validando then return end
+    local key = KeyUI.Input and tostring(KeyUI.Input.Text or "") or ""
+    key = key:gsub("^%s+", ""):gsub("%s+$", "")
+    if key == "" then
+        definirStatusKey("Digite sua key para validar.", COR_KEY_ESPERA)
+        return
+    end
+
+    KeyEstado.Validando = true
+    definirStatusKey("Validando key...", COR_KEY_ESPERA)
+
+    task.spawn(function()
+        local ok, corpo = pcall(function()
+            local corpoJson = HttpService:JSONEncode({
+                key = key,
+                identity = tostring(LocalPlayer.UserId),
+            })
+            return HttpService:PostAsync(KEY_API_URL, corpoJson, Enum.HttpContentType.ApplicationJson, false)
+        end)
+
+        KeyEstado.Validando = false
+        if not appAlive then return end
+        if not ok then
+            definirStatusKey("Falha de conexao: " .. tostring(corpo), COR_KEY_ERRO)
+            return
+        end
+
+        local dados = jsonDecode(corpo)
+        if type(dados) ~= "table" then
+            definirStatusKey("Resposta invalida da API de keys.", COR_KEY_ERRO)
+            return
+        end
+
+        if dados.ok == true and type(dados.script) == "string" and #dados.script > 0 then
+            KeyEstado.Validada = true
+            KeyEstado.Key = key
+            KeyEstado.Versao = tostring(dados.version or "?")
+            KeyEstado.Expira = tostring(dados.expires_at or "?")
+            definirStatusKey("Key ativa | versao " .. KeyEstado.Versao .. " | expira " .. KeyEstado.Expira, COR_KEY_OK)
+            if KeyUI.Info then
+                KeyUI.Info.Text = "Roblox ID " .. tostring(LocalPlayer.UserId) .. " | validada nesta sessao."
+            end
+        else
+            KeyEstado.Validada = false
+            definirStatusKey(tostring(dados.message or "Key invalida."), COR_KEY_ERRO)
+        end
+    end)
+end
+
+if KeyUI.Button then
+    table.insert(painel._conexoes, KeyUI.Button.Activated:Connect(validarKeyHub))
+end
+if KeyUI.Input then
+    table.insert(painel._conexoes, KeyUI.Input.FocusLost:Connect(function(enterPressed)
+        if enterPressed then validarKeyHub() end
+    end))
+end
 
 -- [ Wire up controls ] -- / Liga todos os controles do Painel as funcoes
 
@@ -5670,7 +5818,6 @@ end)
 
 
 -- [ Render Principal ]
-local EspDrawings = {}
 function getEspDrawings(player)
     if not EspDrawings[player] then
         local entry = {
