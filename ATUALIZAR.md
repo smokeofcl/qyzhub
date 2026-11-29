@@ -70,10 +70,11 @@ ATUALIZAR.md
 
 **Painel → Script**
 
-- Sem card solto no topo: o link raw aparece **dentro do card da versão ativa**
-  no histórico, com o campo já preenchido e os botões **Copiar link** e
-  **Copiar snippet** (`loadstring(game:HttpGet("URL"))()`).
-- Se nenhuma versão estiver ativa, o bloco aparece no primeiro card do histórico.
+- Sem card solto no topo: o link raw aparece em **todos os cards do histórico**,
+  inclusive no recém-publicado, com campo preenchido, snippet visível e os
+  botões **Copiar link**, **Copiar snippet** e **Abrir raw**.
+- Snippet copiado: `loadstring(game:HttpGet("URL"))()`.
+- Se `entry_url` não vier na resposta, o painel usa `${location.origin}/qyzhub.luau`.
 
 **Site**
 
