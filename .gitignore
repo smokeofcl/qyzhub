@@ -11,3 +11,5 @@ node_modules/
 entrega/
 deploy/secrets.json
 deploy/state.json
+.agents/
+skills-lock.json
