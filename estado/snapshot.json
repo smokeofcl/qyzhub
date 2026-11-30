@@ -1,5 +1,5 @@
 {
-  "salvo_em": "2026-11-30T21:42:10.882Z",
+  "salvo_em": "2026-11-30T22:30:45.284Z",
   "deploy_version": "repo-92ee2bd71f",
   "arquivos": [
     {
@@ -104,8 +104,8 @@
       "arquivo": "public/admin.html",
       "existe": true,
       "bytes": 17768,
-      "sha256": "698959DFB4DBC70B1F0444A50EF6B3549A0B4188DA042FF364ADACF790634D5E",
-      "mtime": "2026-11-30T21:33:54.562Z"
+      "sha256": "DB68FE49AAE546F445C5E2BC1B8078E64364E4858AF2DD4751B17AB8424D2892",
+      "mtime": "2026-11-30T21:42:23.788Z"
     },
     {
       "arquivo": "public/assets/js/admin.js",
