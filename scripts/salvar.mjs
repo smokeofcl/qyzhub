@@ -17,13 +17,20 @@ const arquivos = [
   'api/bootstrap.js',
   'api/loader.js',
   'api/script.js',
+  'api/asset-data.js',
+  'lib/assets.js',
+  'lib/store-sqlite.js',
   'server.js',
   'vercel.json',
   'package.json',
   'public/admin.html',
   'public/assets/js/admin.js',
+  'public/assets/js/site.js',
+  'test/smoke.mjs',
   'scripts/build-bootstrap-data.mjs',
   'scripts/build-hub-data.mjs',
+  'scripts/build-asset-data.mjs',
+  'scripts/salvar.mjs',
 ];
 
 function info(rel) {
@@ -87,6 +94,7 @@ linhas.push('## Arquivos gerados a partir de fonte');
 linhas.push('');
 linhas.push('- `api/bootstrap-data.js` <- `bootstrap/qyzhub.luau` (`node scripts/build-bootstrap-data.mjs`)');
 linhas.push('- `api/hub-data.js` <- `hub/qyzhub-hub.luau` (`node scripts/build-hub-data.mjs`)');
+linhas.push('- `api/asset-data.js` <- `public/assets/images/**` (`node scripts/build-asset-data.mjs`)');
 linhas.push('');
 linhas.push('## Regra de "salvar"');
 linhas.push('');

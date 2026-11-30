@@ -25,6 +25,7 @@ function loadEnvFile() {
 loadEnvFile();
 
 const store = require('./lib/store');
+const assets = require('./lib/assets');
 const sec = require('./lib/security');
 
 const PORT = Number(process.env.PORT || 4173);
@@ -227,7 +228,11 @@ function readBody(req, limitBytes = 4 * 1024 * 1024) {
     req.on('end', () => {
       const raw = Buffer.concat(chunks).toString('utf8');
       if (!raw.trim()) return resolve({});
-      resolve(safeParse(raw));
+      try {
+        resolve(safeParse(raw));
+      } catch (error) {
+        reject(error);
+      }
     });
     req.on('error', reject);
   });
@@ -582,11 +587,11 @@ async function handleApi(req, res, pathname) {
 
   if (pathname === '/api/assets' && method === 'GET') {
     const [logos, banners, games, dashboards, floats] = await Promise.all([
-      store.listAssets('logo'),
-      store.listAssets('banner'),
-      store.listAssets('games'),
-      store.listAssets('dashboard'),
-      store.listAssets('float'),
+      assets.listAssets('logo'),
+      assets.listAssets('banner'),
+      assets.listAssets('games'),
+      assets.listAssets('dashboard'),
+      assets.listAssets('float'),
     ]);
     return sendJson(res, 200, {
       ok: true,
@@ -613,7 +618,7 @@ async function handleApi(req, res, pathname) {
       return sendError(res, 404, 'Imagem não encontrada.');
     }
     try {
-      const asset = await store.downloadAsset(folder, name);
+      const asset = await assets.downloadAsset(folder, name);
       if (!asset) return sendError(res, 404, 'Imagem não encontrada.');
       const contentType = asset.contentType || MIME[path.extname(name).toLowerCase()] || 'application/octet-stream';
       res.writeHead(200, {
@@ -817,7 +822,7 @@ async function handleApi(req, res, pathname) {
 
     let url;
     try {
-      url = await store.uploadAsset(filename, buffer, mimeType, folder);
+      url = await assets.uploadAsset(filename, buffer, mimeType, folder);
     } catch (error) {
       return sendError(res, 502, 'Falha ao salvar a imagem.', error.message);
     }

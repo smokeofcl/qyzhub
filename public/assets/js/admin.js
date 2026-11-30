@@ -487,10 +487,10 @@ function renderGames() {
     list.innerHTML = '<div class="list-card">Nenhum jogo cadastrado.</div>';
     return;
   }
-  list.innerHTML = state.games.map((game) => `
+  list.innerHTML = state.games.map((game, index) => `
     <article class="list-card ${game.active ? '' : 'inactive'}">
       <div class="list-top">
-        <strong>#${game.id} · ${escapeHtml(game.title)}</strong>
+        <strong>#${index + 1} · ${escapeHtml(game.title)}</strong>
         <span class="status-pill ${game.active ? 'ok' : 'bad'}">${game.active ? 'ativo' : 'inativo'}</span>
       </div>
       <p class="list-meta">${escapeHtml(game.description)}</p>
@@ -521,10 +521,10 @@ function renderPlans() {
     list.innerHTML = '<div class="list-card">Nenhum plano cadastrado.</div>';
     return;
   }
-  list.innerHTML = state.plans.map((plan) => `
+  list.innerHTML = state.plans.map((plan, index) => `
     <article class="list-card ${plan.active ? '' : 'inactive'}">
       <div class="list-top">
-        <strong>#${plan.id} · ${escapeHtml(plan.name)}</strong>
+        <strong>#${index + 1} · ${escapeHtml(plan.name)}</strong>
         <span class="pill-row">
           <span class="status-pill ${plan.active ? 'ok' : 'bad'}">${plan.active ? 'ativo' : 'inativo'}</span>
           ${plan.highlight ? '<span class="status-pill ok">destaque</span>' : ''}
@@ -556,7 +556,7 @@ function renderKeys() {
     list.innerHTML = '<div class="list-card">Nenhuma key encontrada.</div>';
     return;
   }
-  list.innerHTML = filtered.map((key) => {
+  list.innerHTML = filtered.map((key, index) => {
     const expired = new Date(key.expires_at).getTime() <= Date.now();
     const parsed = splitKeyNote(key.note);
     return `
@@ -565,7 +565,7 @@ function renderKeys() {
           <strong>${escapeHtml(key.key_code)}</strong>
           <span class="status-pill ${key.banned || expired ? 'bad' : 'ok'}">${key.banned ? 'banida' : expired ? 'expirada' : 'ativa'}</span>
         </div>
-        <p class="list-meta">#${key.id} · ${escapeHtml(parsed.name || 'Sem nome')} · ${escapeHtml(key.plan_name || 'Sem plano')} · ${formatDuration(key.duration_days)}</p>
+        <p class="list-meta">#${index + 1} · ${escapeHtml(parsed.name || 'Sem nome')} · ${escapeHtml(key.plan_name || 'Sem plano')} · ${formatDuration(key.duration_days)}</p>
         <p class="list-meta">Validade: ${formatDate(key.expires_at)} · Usos: ${key.uses}${key.max_uses ? `/${key.max_uses}` : ''}</p>
         <p class="list-meta">Vinculação: ${escapeHtml(identityLabel(key.identity_mode, key.identity_value))}</p>
         <p class="list-meta">Obs.: ${escapeHtml(parsed.observation || '—')} · Criada em ${formatDate(key.created_at)}</p>
@@ -599,10 +599,10 @@ function renderScripts() {
   // O bootstrap e servido por este host. Links de repo privado devolvem 404.
   const rawUrl = `${location.origin}/qyzhub.luau`;
   const snippet = `loadstring(game:HttpGet("${rawUrl}"))()`;
-  list.innerHTML = deployCard + state.scripts.map((script) => `
+  list.innerHTML = deployCard + state.scripts.map((script, index) => `
     <article class="list-card ${script.active ? '' : 'inactive'}" data-script-card="${script.id}">
       <div class="list-top">
-        <strong>#${script.id} · ${escapeHtml(script.version)}</strong>
+        <strong>#${index + 1} · ${escapeHtml(script.version)}</strong>
         <span class="status-pill ${script.active ? 'ok' : 'bad'}">${script.active ? 'ativo' : 'arquivado'}</span>
       </div>
       <p class="list-meta">${script.size.toLocaleString('pt-BR')} caracteres · ${formatDate(script.created_at)}</p>
@@ -829,6 +829,7 @@ async function uploadImageFile(file, folder = 'uploads') {
 const IMAGE_TARGETS = {
   image: {
     label: 'Imagem',
+    folder: 'games',
     zone: '#game-image-drop',
     preview: '#game-image-preview',
     file: '#game-image-file',
@@ -837,6 +838,7 @@ const IMAGE_TARGETS = {
   },
   logo: {
     label: 'Logo',
+    folder: 'games',
     zone: '#game-logo-drop',
     preview: '#game-logo-preview',
     file: '#game-logo-file',
@@ -873,7 +875,7 @@ async function handleImageFile(file, kind = 'image') {
   if (!file || !zone) return;
   zone.classList.add('is-uploading');
   try {
-    const url = await uploadImageFile(file);
+    const url = await uploadImageFile(file, target.folder || 'games');
     $('#game-form').elements[target.field].value = url;
     renderImagePreview(kind);
     scheduleGame();

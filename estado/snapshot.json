@@ -1,6 +1,6 @@
 {
-  "salvo_em": "2026-11-30T04:43:58.223Z",
-  "deploy_version": "repo-babd9d2dad",
+  "salvo_em": "2026-11-30T04:57:32.982Z",
+  "deploy_version": "repo-92ee2bd71f",
   "arquivos": [
     {
       "arquivo": "bootstrap/qyzhub.luau",
@@ -12,9 +12,9 @@
     {
       "arquivo": "hub/qyzhub-hub.luau",
       "existe": true,
-      "bytes": 271034,
-      "sha256": "BABD9D2DAD6D049F44AC7CB4BC5BCC4FE533E2A3AA7816B1DA5604E17C6C824B",
-      "mtime": "2026-11-30T04:34:38.619Z"
+      "bytes": 271037,
+      "sha256": "92EE2BD71F79E568471D70A15A1C6FD9769C3FC3F7082029D84EDDB52BB655D4",
+      "mtime": "2026-11-30T04:54:35.762Z"
     },
     {
       "arquivo": "hub/client-side-modification.luau",
@@ -33,9 +33,9 @@
     {
       "arquivo": "api/hub-data.js",
       "existe": true,
-      "bytes": 282243,
-      "sha256": "B719AFDA644EA82BD278C6C2B0D8E31FECC764A6B4FC3DCF4CBEA4D0E577832A",
-      "mtime": "2026-11-30T04:34:46.604Z"
+      "bytes": 282246,
+      "sha256": "0283629328BA03708FC7EDE57836431CF11FBAA6BBAF2912727BCFFEFEB007FE",
+      "mtime": "2026-11-30T04:57:32.706Z"
     },
     {
       "arquivo": "api/bootstrap.js",
@@ -59,11 +59,32 @@
       "mtime": "2026-11-29T07:41:46.479Z"
     },
     {
+      "arquivo": "api/asset-data.js",
+      "existe": true,
+      "bytes": 936633,
+      "sha256": "E569DC3C1ED80E689379387EA86543E4142793C4628953A304CAB497F056069A",
+      "mtime": "2026-11-30T04:57:32.812Z"
+    },
+    {
+      "arquivo": "lib/assets.js",
+      "existe": true,
+      "bytes": 2771,
+      "sha256": "48515313BA24344553BA59A8365B1343AC55082CCE13C4DF3FAB34EAA4484F1E",
+      "mtime": "2026-11-30T04:53:31.357Z"
+    },
+    {
+      "arquivo": "lib/store-sqlite.js",
+      "existe": true,
+      "bytes": 11196,
+      "sha256": "3B244BF7BAA479DDF713726B3C9BBF46ECB2BF587D374AAEA22BC495C6822A6D",
+      "mtime": "2026-11-30T04:53:46.118Z"
+    },
+    {
       "arquivo": "server.js",
       "existe": true,
-      "bytes": 45147,
-      "sha256": "84B0C207EEF6C713FAD3E61CC05DA64EEBEC38593B18A261509899E8B384874C",
-      "mtime": "2026-11-30T03:55:28.399Z"
+      "bytes": 45263,
+      "sha256": "B8F683E46D02F00EDF806B14E6D40DB6F69E357A6AF6EAB39ABE20A0ECC992E3",
+      "mtime": "2026-11-30T04:54:16.977Z"
     },
     {
       "arquivo": "vercel.json",
@@ -83,15 +104,29 @@
       "arquivo": "public/admin.html",
       "existe": true,
       "bytes": 18099,
-      "sha256": "B570AD5A202EABCD7CE1C5E49A71E0C426652E0FB99416C994FA350338E77635",
-      "mtime": "2026-11-30T01:00:04.950Z"
+      "sha256": "E18338BD67B094291DD955DA1D9B65914FD5CFDFD1B1D69D79251BEE1F1B5F17",
+      "mtime": "2026-11-30T04:56:01.697Z"
     },
     {
       "arquivo": "public/assets/js/admin.js",
       "existe": true,
-      "bytes": 44326,
-      "sha256": "BC0DEB1A2E1A804C9A06DB33A386BA49146F5F864397F71A7B73BA92176F4216",
-      "mtime": "2026-11-30T00:59:55.233Z"
+      "bytes": 44429,
+      "sha256": "34FC3ACD57CEDE97014CC8FA58FF7A047D2CE75703BBE83872CF3155ED3B1D11",
+      "mtime": "2026-11-30T04:55:52.455Z"
+    },
+    {
+      "arquivo": "public/assets/js/site.js",
+      "existe": true,
+      "bytes": 16150,
+      "sha256": "2C27797BCB30212B19D4C335F614B200A2D1A6FEC750A059EF1C18CF9D0512DA",
+      "mtime": "2026-11-29T17:37:32.551Z"
+    },
+    {
+      "arquivo": "test/smoke.mjs",
+      "existe": true,
+      "bytes": 13712,
+      "sha256": "1ED5CA18D0EA50D3374A73435ACC509166C7DD9F538A6EFD24C6620483FEB1F8",
+      "mtime": "2026-11-30T04:56:26.765Z"
     },
     {
       "arquivo": "scripts/build-bootstrap-data.mjs",
@@ -106,6 +141,20 @@
       "bytes": 1167,
       "sha256": "62E7956E07A80762CC73E7FC380DD74811CE8A314331828000C134ED802215B5",
       "mtime": "2026-11-30T01:01:25.936Z"
+    },
+    {
+      "arquivo": "scripts/build-asset-data.mjs",
+      "existe": true,
+      "bytes": 1153,
+      "sha256": "F1B45898944ACBFA26519339A22642E2B70E9EDAA9C0E03478C7F3DA9609DEDE",
+      "mtime": "2026-11-30T04:53:04.468Z"
+    },
+    {
+      "arquivo": "scripts/salvar.mjs",
+      "existe": true,
+      "bytes": 3650,
+      "sha256": "D0D9AEFCAC80DB5BA7765ECB5FE925BFAEF1D90F00F9B92C972D7F91ECDB2D78",
+      "mtime": "2026-11-30T04:57:27.200Z"
     }
   ]
 }
