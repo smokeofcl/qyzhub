@@ -1,5 +1,5 @@
 {
-  "salvo_em": "2026-11-30T21:34:29.902Z",
+  "salvo_em": "2026-11-30T21:37:26.728Z",
   "deploy_version": "repo-92ee2bd71f",
   "arquivos": [
     {
@@ -68,9 +68,9 @@
     {
       "arquivo": "lib/assets.js",
       "existe": true,
-      "bytes": 2771,
-      "sha256": "48515313BA24344553BA59A8365B1343AC55082CCE13C4DF3FAB34EAA4484F1E",
-      "mtime": "2026-11-30T04:53:31.357Z"
+      "bytes": 2842,
+      "sha256": "7C7B283ED2E401B0BA7E180004E275DB7E0837E0CBD60AC2BA7A14C06F5AD956",
+      "mtime": "2026-11-30T21:37:19.092Z"
     },
     {
       "arquivo": "lib/store-sqlite.js",
@@ -82,9 +82,9 @@
     {
       "arquivo": "server.js",
       "existe": true,
-      "bytes": 45269,
-      "sha256": "0864FBE97AA3982976B43681049FEAB8251D46317F2775B95A37596DE3F1B1F8",
-      "mtime": "2026-11-30T21:32:07.519Z"
+      "bytes": 45307,
+      "sha256": "BB5EEE80F688DB352498BBFFF242D9BF16EBF8381A9BE8DA12E3454E11B81B29",
+      "mtime": "2026-11-30T21:37:09.219Z"
     },
     {
       "arquivo": "vercel.json",

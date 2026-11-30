@@ -615,11 +615,11 @@ async function handleApi(req, res, pathname) {
     const name = parts[1] || '';
     if (parts.length !== 2 || !ASSET_FOLDERS.has(folder) || !name
       || name.includes('..') || name.includes('/') || name.includes('\\')) {
-      return sendError(res, 404, 'Imagem não encontrada.');
+      return sendError(res, 404, 'Caminho de imagem inválido.', objectPath);
     }
     try {
       const asset = await assets.downloadAsset(folder, name);
-      if (!asset) return sendError(res, 404, 'Imagem não encontrada.');
+      if (!asset) return sendError(res, 404, 'Imagem não encontrada no build.', objectPath);
       const contentType = asset.contentType || MIME[path.extname(name).toLowerCase()] || 'application/octet-stream';
       res.writeHead(200, {
         'Content-Type': contentType,
