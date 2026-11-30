@@ -1,5 +1,5 @@
 {
-  "salvo_em": "2026-11-30T04:57:32.982Z",
+  "salvo_em": "2026-11-30T21:34:29.902Z",
   "deploy_version": "repo-92ee2bd71f",
   "arquivos": [
     {
@@ -63,7 +63,7 @@
       "existe": true,
       "bytes": 936633,
       "sha256": "E569DC3C1ED80E689379387EA86543E4142793C4628953A304CAB497F056069A",
-      "mtime": "2026-11-30T04:57:32.812Z"
+      "mtime": "2026-11-30T21:33:22.353Z"
     },
     {
       "arquivo": "lib/assets.js",
@@ -82,9 +82,9 @@
     {
       "arquivo": "server.js",
       "existe": true,
-      "bytes": 45263,
-      "sha256": "B8F683E46D02F00EDF806B14E6D40DB6F69E357A6AF6EAB39ABE20A0ECC992E3",
-      "mtime": "2026-11-30T04:54:16.977Z"
+      "bytes": 45269,
+      "sha256": "0864FBE97AA3982976B43681049FEAB8251D46317F2775B95A37596DE3F1B1F8",
+      "mtime": "2026-11-30T21:32:07.519Z"
     },
     {
       "arquivo": "vercel.json",
@@ -103,16 +103,16 @@
     {
       "arquivo": "public/admin.html",
       "existe": true,
-      "bytes": 18099,
-      "sha256": "E18338BD67B094291DD955DA1D9B65914FD5CFDFD1B1D69D79251BEE1F1B5F17",
-      "mtime": "2026-11-30T04:56:01.697Z"
+      "bytes": 17768,
+      "sha256": "698959DFB4DBC70B1F0444A50EF6B3549A0B4188DA042FF364ADACF790634D5E",
+      "mtime": "2026-11-30T21:33:54.562Z"
     },
     {
       "arquivo": "public/assets/js/admin.js",
       "existe": true,
-      "bytes": 44429,
-      "sha256": "34FC3ACD57CEDE97014CC8FA58FF7A047D2CE75703BBE83872CF3155ED3B1D11",
-      "mtime": "2026-11-30T04:55:52.455Z"
+      "bytes": 45045,
+      "sha256": "CFA3F17953A0D5B4CD6E2F4B18CE8FC391211FFBA26BBDD72102B1EA46DE67E7",
+      "mtime": "2026-11-30T21:34:16.753Z"
     },
     {
       "arquivo": "public/assets/js/site.js",

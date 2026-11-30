@@ -213,24 +213,31 @@ function applyBrandLogo(url) {
 
 function renderHeroPreview(kind) {
   const config = {
-    logo: { preview: '#logo-preview', box: '#logo-preview-box', drop: '#logo-drop' },
-    dashboard: { preview: '#dashboard-preview', box: '#dashboard-preview-box', drop: '#dashboard-drop' },
-    float: { preview: '#float-preview', box: '#float-preview-box', drop: '#float-drop' },
+    logo: { preview: '#logo-preview', drop: '#logo-drop' },
+    dashboard: { preview: '#dashboard-preview', drop: '#dashboard-drop' },
+    float: { preview: '#float-preview', drop: '#float-drop' },
   }[kind];
   if (!config) return;
   const image = $(config.preview);
-  const box = $(config.box);
   const zone = $(config.drop);
-  if (!image || !box || !zone) return;
+  if (!image || !zone) return;
   const url = state.assets[kind];
+  const copy = $('.image-drop-copy', zone);
+  image.onerror = () => {
+    image.hidden = true;
+    zone.classList.remove('has-image');
+    if (copy) copy.hidden = false;
+  };
   if (url) {
     image.src = url;
-    box.hidden = false;
+    image.hidden = false;
     zone.classList.add('has-image');
+    if (copy) copy.hidden = true;
   } else {
     image.removeAttribute('src');
-    box.hidden = true;
+    image.hidden = true;
     zone.classList.remove('has-image');
+    if (copy) copy.hidden = false;
   }
   if (kind === 'logo') applyBrandLogo(url);
 }
@@ -806,7 +813,7 @@ async function uploadImageFile(file, folder = 'uploads') {
   if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw new Error('Use PNG, JPG, WEBP ou GIF.');
   if (file.size > 4 * 1024 * 1024) throw new Error('A imagem passa de 4 MB.');
   // Envio binário: o corpo JSON em base64 estourava o limite do Vercel.
-  const response = await fetch('/api/admin/upload', {
+  const send = () => fetch('/api/admin/upload', {
     method: 'POST',
     headers: {
       'Content-Type': file.type,
@@ -816,13 +823,25 @@ async function uploadImageFile(file, folder = 'uploads') {
     },
     body: file,
   });
+  let response = await send();
+  // Sessão aberta por muito tempo: busca o token atual e repete uma vez.
+  if (response.status === 403) {
+    try {
+      const check = await api('/api/admin/check');
+      csrfToken = check.csrfToken || '';
+      response = await send();
+    } catch { /* mantém a resposta original */ }
+  }
   let payload;
   try {
     payload = await response.json();
   } catch {
     throw new Error(`Resposta inválida da API (${response.status}).`);
   }
-  if (!response.ok || payload.ok === false) throw new Error(payload.error || payload.message || 'Falha no upload.');
+  if (!response.ok || payload.ok === false) {
+    const base = payload.error || payload.message || 'Falha no upload.';
+    throw new Error(payload.details ? `${base} (${payload.details})` : base);
+  }
   return payload.url;
 }
 
@@ -854,17 +873,21 @@ function renderImagePreview(kind = 'image') {
   const image = target && $(target.preview);
   if (!form || !zone || !image) return;
   const url = form.elements[target.field].value.trim();
+  const copy = $('.image-drop-copy', zone);
+  image.onerror = () => {
+    image.hidden = true;
+    zone.classList.remove('has-image');
+    if (copy) copy.hidden = false;
+  };
   if (url) {
     image.src = url;
     image.hidden = false;
     zone.classList.add('has-image');
-    const copy = $('.image-drop-copy', zone);
     if (copy) copy.hidden = true;
   } else {
     image.removeAttribute('src');
     image.hidden = true;
     zone.classList.remove('has-image');
-    const copy = $('.image-drop-copy', zone);
     if (copy) copy.hidden = false;
   }
 }

@@ -134,7 +134,7 @@ function sendText(res, status, text, type = 'text/plain; charset=utf-8') {
 }
 
 function sendError(res, status, message, details) {
-  sendJson(res, status, { ok: false, error: message, ...(details && !IS_PROD ? { details: String(details) } : {}) });
+  sendJson(res, status, { ok: false, error: message, ...(details ? { details: String(details) } : {}) });
 }
 
 function securityHeaders(req) {
@@ -613,8 +613,8 @@ async function handleApi(req, res, pathname) {
     const parts = objectPath.split('/');
     const folder = parts[0] || '';
     const name = parts[1] || '';
-    if (parts.length !== 2 || !ASSET_FOLDERS.has(folder)
-      || !/^[A-Za-z0-9._~-]+$/.test(name) || name.includes('..')) {
+    if (parts.length !== 2 || !ASSET_FOLDERS.has(folder) || !name
+      || name.includes('..') || name.includes('/') || name.includes('\\')) {
       return sendError(res, 404, 'Imagem não encontrada.');
     }
     try {
