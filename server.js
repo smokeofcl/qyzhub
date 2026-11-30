@@ -44,24 +44,27 @@ const PUBLIC_DIR = path.join(store.PROJECT_ROOT, 'public');
 const IMAGES_DIR = path.join(PUBLIC_DIR, 'assets', 'images');
 const UPLOADS_DIR = path.join(PUBLIC_DIR, 'assets', 'uploads');
 
-// Script embutido no deploy (api/hub-data.js). Serve quando o banco ainda
-// nao recebeu o upload pelo painel, ou quando ele e mais novo que o banco.
+// Script embutido no deploy (api/hub-data.js). Require estatico para o
+// bundler da Vercel incluir o arquivo na funcao.
+let HUB_DEPLOY = null;
+try {
+  HUB_DEPLOY = require('./api/hub-data');
+} catch {
+  HUB_DEPLOY = null;
+}
+
+// Serve quando o banco ainda nao recebeu o upload pelo painel,
+// ou quando ele e mais novo que o banco.
 function lerScriptDoDeploy() {
-  try {
-    const caminho = path.join(__dirname, 'api', 'hub-data.js');
-    if (!fs.existsSync(caminho)) return null;
-    delete require.cache[require.resolve(caminho)];
-    const dados = require(caminho);
-    if (!dados || typeof dados.content !== 'string' || !dados.content.trim()) return null;
-    return {
-      version: String(dados.version || 'repo'),
-      content: dados.content,
-      created_at: String(dados.built_at || ''),
-      origem: 'deploy',
-    };
-  } catch {
+  if (!HUB_DEPLOY || typeof HUB_DEPLOY.content !== 'string' || !HUB_DEPLOY.content.trim()) {
     return null;
   }
+  return {
+    version: String(HUB_DEPLOY.version || 'repo'),
+    content: HUB_DEPLOY.content,
+    created_at: String(HUB_DEPLOY.built_at || ''),
+    origem: 'deploy',
+  };
 }
 
 // O mais novo vence: upload do painel maior que o build do deploy, senao o deploy.
@@ -525,6 +528,21 @@ async function handleApi(req, res, pathname) {
       ok: true,
       service: 'qyzhub',
       store: store.driver,
+      time: store.nowIso(),
+    });
+  }
+
+  if (pathname === '/api/version' && method === 'GET') {
+    const deploy = lerScriptDoDeploy();
+    return sendJson(res, 200, {
+      ok: true,
+      deploy: deploy
+        ? {
+            version: deploy.version,
+            built_at: deploy.created_at,
+            size: deploy.content.length,
+          }
+        : null,
       time: store.nowIso(),
     });
   }
