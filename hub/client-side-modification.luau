@@ -491,13 +491,9 @@ local function attempt(key, silent)
     return true, decoded
 end
 
+-- A tela de key abre sempre primeiro. A key salva so preenche o campo,
+-- nunca entra direto no hub.
 local stored = readStoredKey()
-if stored then
-    local ok = attempt(stored, true)
-    if ok then
-        return
-    end
-end
 
 local ui = makeGui()
 local busy = false
@@ -505,6 +501,13 @@ local busy = false
 local function setStatus(text, color)
     ui.status.Text = text
     ui.status.TextColor3 = color or CONFIG.muted
+end
+
+if stored and stored ~= "" then
+    ui.input.Text = stored
+    setStatus("Key salva neste dispositivo. Clique em Ativar.", CONFIG.muted)
+else
+    setStatus("Insira sua key para continuar.", CONFIG.muted)
 end
 
 local function submit()
@@ -528,20 +531,10 @@ local function submit()
     ui.button.Active = true
 
     if ok then
-        setStatus("Ativado.", CONFIG.success)
-        ui.card.Visible = false
-        ui.done.Visible = true
-        ui.doneInfo.Text = string.format(
-            "Key aceita.\nVersao %s carregada.\n%s",
-            tostring(decoded and decoded.version or "-"),
-            CONFIG.message
-        )
-        ui.footer.Text = CONFIG.message
-        task.delay(6, function()
-            if ui.gui.Parent then
-                ui.gui:Destroy()
-            end
-        end)
+        -- O hub ja carregou com sucesso; o painel de key sai de cena.
+        if ui.gui.Parent then
+            ui.gui:Destroy()
+        end
     else
         setStatus("Key recusada.", CONFIG.danger)
     end
