@@ -1154,6 +1154,18 @@ async function handler(req, res) {
       return serveBootstrap(req, res);
     }
 
+    // Somente local: baixa o hub inteiro sem passar pela key, para testar o build.
+    if (!ON_VERCEL && pathname === '/hub.luau') {
+      const hub = escolherScript(await store.activeScript(), lerScriptDoDeploy());
+      if (!hub) return sendError(res, 404, 'Nenhuma versão do hub disponível.');
+      res.writeHead(200, {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Content-Disposition': `attachment; filename="qyzhub-${hub.version}.luau"`,
+        'Cache-Control': 'no-store',
+      });
+      return res.end(hub.content);
+    }
+
     if (pathname.startsWith('/api/')) {
       return await handleApi(req, res, pathname);
     }
