@@ -4984,7 +4984,7 @@ local function criarInterface()
     end
     local fundoPlayer = secaoPlayer and secaoPlayer:FindFirstChild("Background")
     if secaoPlayer and fundoPlayer then
-        local alturaPlayer = 1250
+        local alturaPlayer = 1080
         local deltaPlayer = alturaPlayer - secaoPlayer.Size.Y.Offset
         secaoPlayer.Position = UO(secaoPlayer.Position.X.Offset, secaoPlayer.Position.Y.Offset + deltaPlayer / 2)
         secaoPlayer.Size = UO(secaoPlayer.Size.X.Offset, alturaPlayer)
@@ -5016,8 +5016,8 @@ local function criarInterface()
             end
         end
 
-        criarToggleExtra(secaoPlayer, "Cars", "Cars", 987)
-        criarToggleExtra(secaoPlayer, "Horses", "Horses", 1072)
+        criarToggleExtra(secaoPlayer, "Cars", "Cars", 912)
+        criarToggleExtra(secaoPlayer, "Horses", "Horses", 1007)
     end
 
     local secaoPerf = lista[141]
