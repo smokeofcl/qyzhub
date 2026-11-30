@@ -1,7 +1,14 @@
--- QyzHub bootstrap
+-- QyzHub — client-side modification (tela de key + carga do hub)
 -- Este arquivo fica publico no raw do GitHub. Ele NAO contem o script original.
--- O script original vive no banco do painel e so e entregue por
--- POST /api/loader/validate depois que a key e validada.
+-- O script original so e entregue por POST /api/loader/validate com key valida.
+--
+-- Constraints documentadas:
+--   key: QYZHUB-XXXX-XXXX-XXXX, espacos removidos antes do envio
+--   identity: LocalPlayer.UserId, usado nas keys vinculadas
+--   endpoint: https://qyzhub.vercel.app/api/loader/validate
+--   key salva em: qyzhub.key (somente se o executor tiver writefile/readfile/isfile)
+--   resposta: base64, decodificada e executada com loadstring dentro de pcall
+--   ordem: painel de key -> "Conectando ao servidor..." -> hub
 --
 -- Snippet de entrada:
 --   loadstring(game:HttpGet("https://qyzhub.vercel.app/qyzhub.luau"))()
@@ -513,7 +520,7 @@ local function submit()
     busy = true
     ui.button.Text = "Validando..."
     ui.button.Active = false
-    setStatus("Contatando servidor...", CONFIG.muted)
+    setStatus("Conectando ao servidor...", CONFIG.muted)
 
     local ok, decoded = attempt(key, false)
     busy = false
