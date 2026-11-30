@@ -1,0 +1,111 @@
+{
+  "salvo_em": "2026-11-30T04:43:58.223Z",
+  "deploy_version": "repo-babd9d2dad",
+  "arquivos": [
+    {
+      "arquivo": "bootstrap/qyzhub.luau",
+      "existe": true,
+      "bytes": 16840,
+      "sha256": "AB64900E324B6FA44607F7D9BE70B5D1EFD3590211B6CA71C7FED522B6CCF1C7",
+      "mtime": "2026-11-30T04:21:46.990Z"
+    },
+    {
+      "arquivo": "hub/qyzhub-hub.luau",
+      "existe": true,
+      "bytes": 271034,
+      "sha256": "BABD9D2DAD6D049F44AC7CB4BC5BCC4FE533E2A3AA7816B1DA5604E17C6C824B",
+      "mtime": "2026-11-30T04:34:38.619Z"
+    },
+    {
+      "arquivo": "hub/client-side-modification.luau",
+      "existe": true,
+      "bytes": 16840,
+      "sha256": "AB64900E324B6FA44607F7D9BE70B5D1EFD3590211B6CA71C7FED522B6CCF1C7",
+      "mtime": "2026-11-30T04:21:46.990Z"
+    },
+    {
+      "arquivo": "api/bootstrap-data.js",
+      "existe": true,
+      "bytes": 17685,
+      "sha256": "2AEA3C0D63806296E6EA827CF74D9B86B2C75A966206C65E2ABD728316E6234E",
+      "mtime": "2026-11-30T04:21:51.664Z"
+    },
+    {
+      "arquivo": "api/hub-data.js",
+      "existe": true,
+      "bytes": 282243,
+      "sha256": "B719AFDA644EA82BD278C6C2B0D8E31FECC764A6B4FC3DCF4CBEA4D0E577832A",
+      "mtime": "2026-11-30T04:34:46.604Z"
+    },
+    {
+      "arquivo": "api/bootstrap.js",
+      "existe": true,
+      "bytes": 182,
+      "sha256": "4FAF96AB88B69040D80F0D98F6CFE326E74D4492FF1D01F146F19EA994662FBB",
+      "mtime": "2026-11-29T07:41:46.484Z"
+    },
+    {
+      "arquivo": "api/loader.js",
+      "existe": true,
+      "bytes": 168,
+      "sha256": "D39CE69CC19231659A808432F676C609E0BD96979160DE70A21C203C4E83B8E5",
+      "mtime": "2026-11-29T07:41:46.484Z"
+    },
+    {
+      "arquivo": "api/script.js",
+      "existe": true,
+      "bytes": 165,
+      "sha256": "5E9BFF875ED4FA78F865379CC6E4A882E32A68DC445CF00D74E9DA578A091D57",
+      "mtime": "2026-11-29T07:41:46.479Z"
+    },
+    {
+      "arquivo": "server.js",
+      "existe": true,
+      "bytes": 45147,
+      "sha256": "84B0C207EEF6C713FAD3E61CC05DA64EEBEC38593B18A261509899E8B384874C",
+      "mtime": "2026-11-30T03:55:28.399Z"
+    },
+    {
+      "arquivo": "vercel.json",
+      "existe": true,
+      "bytes": 1242,
+      "sha256": "46B08657F4C813C0DA88AC315959BE30AD42C89F14DAD4AD8537E79F9E1867B4",
+      "mtime": "2026-11-29T07:41:50.351Z"
+    },
+    {
+      "arquivo": "package.json",
+      "existe": true,
+      "bytes": 521,
+      "sha256": "735D057089E0D8885D13B3EEB56B9DB6AABD3B7706F534217430787EB4A38BC6",
+      "mtime": "2026-11-29T07:43:44.439Z"
+    },
+    {
+      "arquivo": "public/admin.html",
+      "existe": true,
+      "bytes": 18099,
+      "sha256": "B570AD5A202EABCD7CE1C5E49A71E0C426652E0FB99416C994FA350338E77635",
+      "mtime": "2026-11-30T01:00:04.950Z"
+    },
+    {
+      "arquivo": "public/assets/js/admin.js",
+      "existe": true,
+      "bytes": 44326,
+      "sha256": "BC0DEB1A2E1A804C9A06DB33A386BA49146F5F864397F71A7B73BA92176F4216",
+      "mtime": "2026-11-30T00:59:55.233Z"
+    },
+    {
+      "arquivo": "scripts/build-bootstrap-data.mjs",
+      "existe": true,
+      "bytes": 687,
+      "sha256": "BFE1B2D19D0C40093A28E1EDC312DA02AA27D4E57BCED23F9CB5B9C745775DA9",
+      "mtime": "2026-11-30T03:55:08.378Z"
+    },
+    {
+      "arquivo": "scripts/build-hub-data.mjs",
+      "existe": true,
+      "bytes": 1167,
+      "sha256": "62E7956E07A80762CC73E7FC380DD74811CE8A314331828000C134ED802215B5",
+      "mtime": "2026-11-30T01:01:25.936Z"
+    }
+  ]
+}
