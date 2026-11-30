@@ -43,6 +43,35 @@ const ON_VERCEL = Boolean(process.env.VERCEL);
 const PUBLIC_DIR = path.join(store.PROJECT_ROOT, 'public');
 const IMAGES_DIR = path.join(PUBLIC_DIR, 'assets', 'images');
 const UPLOADS_DIR = path.join(PUBLIC_DIR, 'assets', 'uploads');
+
+// Script embutido no deploy (api/hub-data.js). Serve quando o banco ainda
+// nao recebeu o upload pelo painel, ou quando ele e mais novo que o banco.
+function lerScriptDoDeploy() {
+  try {
+    const caminho = path.join(__dirname, 'api', 'hub-data.js');
+    if (!fs.existsSync(caminho)) return null;
+    delete require.cache[require.resolve(caminho)];
+    const dados = require(caminho);
+    if (!dados || typeof dados.content !== 'string' || !dados.content.trim()) return null;
+    return {
+      version: String(dados.version || 'repo'),
+      content: dados.content,
+      created_at: String(dados.built_at || ''),
+      origem: 'deploy',
+    };
+  } catch {
+    return null;
+  }
+}
+
+// O mais novo vence: upload do painel maior que o build do deploy, senao o deploy.
+function escolherScript(doBanco, doDeploy) {
+  if (!doBanco) return doDeploy;
+  if (!doDeploy) return doBanco;
+  const tempoBanco = Date.parse(doBanco.created_at || 0) || 0;
+  const tempoDeploy = Date.parse(doDeploy.created_at || 0) || 0;
+  return tempoBanco >= tempoDeploy ? { ...doBanco, origem: 'banco' } : doDeploy;
+}
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.svg']);
 try {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
@@ -636,7 +665,7 @@ async function handleApi(req, res, pathname) {
       });
     }
 
-    const script = await store.activeScript();
+    const script = escolherScript(await store.activeScript(), lerScriptDoDeploy());
     if (!script) {
       await store.logAttempt(ip, hint, false, 'no_script');
       return sendJson(res, 200, {
@@ -709,11 +738,19 @@ async function handleApi(req, res, pathname) {
   if (!(await rateLimit(req, res, 'admin', 240, 60))) return;
 
   if (pathname === '/api/admin/bootstrap' && method === 'GET') {
+    const deployScript = lerScriptDoDeploy();
     return sendJson(res, 200, {
       ok: true,
       ...(await store.adminPayload()),
       entry_url: entryUrl(),
       entry_snippet: entrySnippet(),
+      deploy_script: deployScript
+        ? {
+            version: deployScript.version,
+            created_at: deployScript.created_at,
+            size: deployScript.content.length,
+          }
+        : null,
     });
   }
 

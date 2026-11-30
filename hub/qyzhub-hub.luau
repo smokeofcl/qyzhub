@@ -5183,9 +5183,42 @@ local function definirStatusKey(texto, cor)
     KeyUI.Status.TextColor3 = cor or Color3.new(0.698, 0.698, 0.698)
 end
 
+-- [ KEY ] -- / PostAsync do cliente costuma ser bloqueado; cada executor expoe a sua lib
+local function keyHttpPost(url, corpoJson)
+    local bibliotecas = {
+        if type(syn) == "table" and type(syn.request) == "function" then syn.request else nil,
+        if type(http) == "table" and type(http.request) == "function" then http.request else nil,
+        if type(http_request) == "function" then http_request else nil,
+        if type(request) == "function" then request else nil,
+        if type(fluxus) == "table" and type(fluxus.request) == "function" then fluxus.request else nil,
+    }
+
+    for _, biblioteca in ipairs(bibliotecas) do
+        local enviado, resposta = pcall(biblioteca, {
+            Url = url,
+            Method = "POST",
+            Headers = { ["Content-Type"] = "application/json" },
+            Body = corpoJson,
+        })
+        if enviado and type(resposta) == "table" then
+            return tostring(resposta.Body or ""), tonumber(resposta.StatusCode) or 0
+        end
+    end
+
+    local enviado, corpo = pcall(function()
+        return HttpService:PostAsync(url, corpoJson, Enum.HttpContentType.ApplicationJson, false)
+    end)
+    if enviado and type(corpo) == "string" then
+        return corpo, 200
+    end
+
+    return nil, 0, tostring(corpo)
+end
+
 local function validarKeyHub()
     if KeyEstado.Validando then return end
-    local key = KeyUI.Input and tostring(KeyUI.Input.Text or "") or ""
+    local entrada = KeyUI.Input
+    local key = entrada and tostring(entrada.Text or "") or ""
     key = key:gsub("^%s+", ""):gsub("%s+$", "")
     if key == "" then
         definirStatusKey("Digite sua key para validar.", COR_KEY_ESPERA)
@@ -5193,42 +5226,47 @@ local function validarKeyHub()
     end
 
     KeyEstado.Validando = true
+    if KeyUI.Button then KeyUI.Button.Text = "VALIDANDO..." end
     definirStatusKey("Validando key...", COR_KEY_ESPERA)
 
     task.spawn(function()
-        local ok, corpo = pcall(function()
-            local corpoJson = HttpService:JSONEncode({
-                key = key,
-                identity = tostring(LocalPlayer.UserId),
-            })
-            return HttpService:PostAsync(KEY_API_URL, corpoJson, Enum.HttpContentType.ApplicationJson, false)
-        end)
+        local corpoJson = jsonEncode({
+            key = key,
+            identity = tostring(LocalPlayer.UserId),
+        })
+        local corpo, status, erro = keyHttpPost(KEY_API_URL, corpoJson)
 
         KeyEstado.Validando = false
+        if KeyUI.Button then KeyUI.Button.Text = "ATIVAR KEY" end
         if not appAlive then return end
-        if not ok then
-            definirStatusKey("Falha de conexao: " .. tostring(corpo), COR_KEY_ERRO)
+
+        if type(corpo) ~= "string" or corpo == "" then
+            definirStatusKey("Falha de conexao" .. (erro and (": " .. tostring(erro)) or " com a API de keys."), COR_KEY_ERRO)
             return
         end
 
         local dados = jsonDecode(corpo)
         if type(dados) ~= "table" then
-            definirStatusKey("Resposta invalida da API de keys.", COR_KEY_ERRO)
+            definirStatusKey("Resposta invalida da API (HTTP " .. tostring(status) .. ").", COR_KEY_ERRO)
             return
         end
 
-        if dados.ok == true and type(dados.script) == "string" and #dados.script > 0 then
+        if dados.ok == true then
             KeyEstado.Validada = true
             KeyEstado.Key = key
             KeyEstado.Versao = tostring(dados.version or "?")
             KeyEstado.Expira = tostring(dados.expires_at or "?")
             definirStatusKey("Key ativa | versao " .. KeyEstado.Versao .. " | expira " .. KeyEstado.Expira, COR_KEY_OK)
             if KeyUI.Info then
-                KeyUI.Info.Text = "Roblox ID " .. tostring(LocalPlayer.UserId) .. " | validada nesta sessao."
+                KeyUI.Info.Text = "Roblox ID " .. tostring(LocalPlayer.UserId) .. " | key validada nesta sessao."
             end
         else
             KeyEstado.Validada = false
-            definirStatusKey(tostring(dados.message or "Key invalida."), COR_KEY_ERRO)
+            local mensagem = tostring(dados.message or "Key invalida.")
+            if dados.reason == "identity_mismatch" then
+                mensagem = "Esta key pertence a outro Roblox ID."
+            end
+            definirStatusKey(mensagem, COR_KEY_ERRO)
         end
     end)
 end

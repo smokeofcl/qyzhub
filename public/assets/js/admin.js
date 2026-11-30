@@ -6,6 +6,7 @@ const state = {
   plans: [],
   keys: [],
   scripts: [],
+  deployScript: null,
   events: [],
   backups: [],
   metrics: null,
@@ -159,6 +160,7 @@ function setPayload(payload) {
   state.plans = payload.plans || [];
   state.keys = payload.keys || [];
   state.scripts = payload.scripts || [];
+  state.deployScript = payload.deploy_script || null;
   state.metrics = payload.metrics || null;
   state.entryUrl = payload.entry_url || '';
   state.entrySnippet = payload.entry_snippet || '';
@@ -579,14 +581,25 @@ function renderKeys() {
 
 function renderScripts() {
   const list = $('#scripts-list');
+  const deploy = state.deployScript;
+  const deployCard = deploy ? `
+    <article class="list-card">
+      <div class="list-top">
+        <strong>Deploy · ${escapeHtml(deploy.version)}</strong>
+        <span class="status-pill ok">servida pelo repo</span>
+      </div>
+      <p class="list-meta">${Number(deploy.size || 0).toLocaleString('pt-BR')} caracteres · ${formatDate(deploy.created_at)}</p>
+      <p class="list-meta">O loader entrega esta versão enquanto o banco não tiver um upload mais novo.</p>
+    </article>
+  ` : '';
   if (!state.scripts.length) {
-    list.innerHTML = '<div class="list-card">Nenhuma versão publicada.</div>';
+    list.innerHTML = deployCard + '<div class="list-card">Nenhuma versão publicada no banco.</div>';
     return;
   }
   // O bootstrap e servido por este host. Links de repo privado devolvem 404.
   const rawUrl = `${location.origin}/qyzhub.luau`;
   const snippet = `loadstring(game:HttpGet("${rawUrl}"))()`;
-  list.innerHTML = state.scripts.map((script) => `
+  list.innerHTML = deployCard + state.scripts.map((script) => `
     <article class="list-card ${script.active ? '' : 'inactive'}" data-script-card="${script.id}">
       <div class="list-top">
         <strong>#${script.id} · ${escapeHtml(script.version)}</strong>
