@@ -204,7 +204,7 @@ check(session === true, 'sessionExists() valida expiracao');
 
 const uploadedUrl = await store.uploadAsset('img.png', new Uint8Array([1, 2, 3]), 'image/png', 'dashboard');
 check(
-  uploadedUrl === '/api/asset?path=dashboard%2Fimg.png',
+  uploadedUrl === '/api/asset/dashboard/img.png',
   'uploadAsset() respeita a pasta e devolve URL pelo próprio host',
 );
 
@@ -219,7 +219,7 @@ const listed = await store.listAssets('logo');
 check(
   listed.length === 2
   && listed[0].name === 'banner.png'
-  && listed[1].url === '/api/asset?path=logo%2Flogo.png',
+  && listed[1].url === '/api/asset/logo/logo.png',
   'listAssets() ordena por nome e monta URL do proxy',
 );
 

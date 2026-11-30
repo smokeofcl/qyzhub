@@ -180,11 +180,11 @@ try {
     method: 'POST',
     body: JSON.stringify({ data: `data:image/png;base64,${pngBase64}` }),
   });
-  const uploadPath = new URL(upload.body.url, base).searchParams.get('path');
-  assert(upload.response.status === 201 && /^uploads\/.+\.png$/.test(uploadPath || ''), 'Upload de imagem válida falhou.');
+  const uploadPath = new URL(upload.body.url, base).pathname.replace(/^\/api\/asset\//, '');
+  assert(upload.response.status === 201 && /^uploads\/.+\.png$/.test(decodeURIComponent(uploadPath)), 'Upload de imagem válida falhou.');
   const servedUpload = await fetch(`${base}${upload.body.url}`);
   assert(servedUpload.status === 200 && servedUpload.headers.get('content-type') === 'image/png', 'Imagem enviada não foi servida.');
-  const [pasta, nome] = (uploadPath || '').split('/');
+  const [pasta, nome] = decodeURIComponent(uploadPath || '').split('/');
   await fs.promises.unlink(path.join(root, 'public', 'assets', 'images', pasta, nome));
 
   const disguised = await api('/api/admin/upload', {
