@@ -203,7 +203,7 @@ function safeImagePath(value) {
   const raw = String(value ?? '').trim().slice(0, 500);
   if (!raw) return '';
   if (raw.startsWith('/assets/')) return raw;
-  if (/^\/api\/asset\?path=/i.test(raw)) return raw;
+  if (/^\/api\/asset(\?path=|\/)/i.test(raw)) return raw;
   if (/^https:\/\//i.test(raw)) return raw;
   return '';
 }
@@ -607,14 +607,33 @@ async function handleApi(req, res, pathname) {
     });
   }
 
-  if (pathname === '/api/asset' && method === 'GET') {
-    const requestUrl = new URL(req.url || '/', requestOrigin(req));
-    const objectPath = requestUrl.searchParams.get('path') || '';
-    const parts = objectPath.split('/');
-    const folder = parts[0] || '';
-    const name = parts[1] || '';
-    if (parts.length !== 2 || !ASSET_FOLDERS.has(folder) || !name
-      || name.includes('..') || name.includes('/') || name.includes('\\')) {
+  if ((pathname === '/api/asset' || pathname.startsWith('/api/asset/')) && method === 'GET') {
+    let folder = '';
+    let name = '';
+    let objectPath = '';
+    if (pathname.startsWith('/api/asset/')) {
+      // Caminho em segmentos: a Vercel preserva o path mesmo quando engole a query.
+      const segmentos = pathname.slice('/api/asset/'.length).replace(/\/$/, '').split('/');
+      if (segmentos.length === 2) {
+        try {
+          folder = decodeURIComponent(segmentos[0]);
+          name = decodeURIComponent(segmentos[1]);
+        } catch {
+          folder = '';
+          name = '';
+        }
+        objectPath = `${folder}/${name}`;
+      }
+    } else {
+      const requestUrl = new URL(req.url || '/', requestOrigin(req));
+      objectPath = requestUrl.searchParams.get('path') || '';
+      const parts = objectPath.split('/');
+      folder = parts[0] || '';
+      name = parts[1] || '';
+      if (parts.length !== 2) { folder = ''; name = ''; }
+    }
+    if (!folder || !name || !ASSET_FOLDERS.has(folder) || name.includes('..')
+      || name.includes('/') || name.includes('\\')) {
       return sendError(res, 404, 'Caminho de imagem inválido.', objectPath);
     }
     try {
