@@ -238,7 +238,7 @@ local function makeGui()
     -- Painel principal
     local card = Instance.new("Frame")
     card.Name = "Panel"
-    card.Size = UDim2.fromOffset(520, 370)
+    card.Size = UDim2.fromOffset(420, 290)
     card.Position = UDim2.fromScale(0.5, 0.5)
     card.AnchorPoint = Vector2.new(0.5, 0.5)
     card.BackgroundColor3 = CONFIG.background
@@ -252,7 +252,7 @@ local function makeGui()
     -- Faixa de topo com a logo do painel
     local header = Instance.new("Frame")
     header.Name = "Header"
-    header.Size = UDim2.new(1, 0, 0, 96)
+    header.Size = UDim2.new(1, 0, 0, 84)
     header.BackgroundColor3 = CONFIG.surface
     header.BorderSizePixel = 0
     header.Parent = card
@@ -266,52 +266,44 @@ local function makeGui()
         fix.Parent = header
     end
 
-    makeLogo(header, 60, UDim2.fromOffset(24, 18))
+    makeLogo(header, 48, UDim2.fromOffset(20, 18))
 
     makeLabel(header, {
         name = "Title",
         text = CONFIG.title,
         font = Enum.Font.GothamBold,
-        size = 32,
-        position = UDim2.fromOffset(100, 18),
-        size2 = UDim2.new(1, -124, 0, 38),
+        size = 26,
+        position = UDim2.fromOffset(82, 16),
+        size2 = UDim2.new(1, -102, 0, 34),
     })
 
     makeLabel(header, {
         name = "Subtitle",
         text = "Insira sua key para continuar",
-        size = 18,
+        size = 15,
         color = CONFIG.muted,
-        position = UDim2.fromOffset(100, 54),
-        size2 = UDim2.new(1, -124, 0, 26),
+        position = UDim2.fromOffset(82, 46),
+        size2 = UDim2.new(1, -102, 0, 22),
     })
 
-    -- Campo da key com o logo tambem na area da key
+    -- Campo da key (sem logo interno)
     local inputFrame = Instance.new("Frame")
     inputFrame.Name = "KeyField"
-    inputFrame.Size = UDim2.new(1, -48, 0, 58)
-    inputFrame.Position = UDim2.fromOffset(24, 120)
+    inputFrame.Size = UDim2.new(1, -40, 0, 50)
+    inputFrame.Position = UDim2.fromOffset(20, 104)
     inputFrame.BackgroundColor3 = CONFIG.surface
     inputFrame.BorderSizePixel = 0
     inputFrame.Parent = card
     makeRound(inputFrame, 12)
     local inputStroke = makeStroke(inputFrame, CONFIG.line, 1)
 
-    local fieldLogo = makeLogo(inputFrame, 32, UDim2.fromOffset(14, 13))
-    local fieldSeparator = Instance.new("Frame")
-    fieldSeparator.Size = UDim2.new(0, 1, 1, -24)
-    fieldSeparator.Position = UDim2.fromOffset(56, 12)
-    fieldSeparator.BackgroundColor3 = CONFIG.line
-    fieldSeparator.BorderSizePixel = 0
-    fieldSeparator.Parent = inputFrame
-
     local input = Instance.new("TextBox")
     input.Name = "KeyInput"
-    input.Size = UDim2.new(1, -86, 1, 0)
-    input.Position = UDim2.fromOffset(72, 0)
+    input.Size = UDim2.new(1, -32, 1, 0)
+    input.Position = UDim2.fromOffset(16, 0)
     input.BackgroundTransparency = 1
     input.Font = Enum.Font.Gotham
-    input.TextSize = 19
+    input.TextSize = 18
     input.TextColor3 = CONFIG.accent
     input.PlaceholderText = "QYZHUB-XXXX-XXXX-XXXX"
     input.PlaceholderColor3 = Color3.fromRGB(90, 90, 90)
@@ -333,13 +325,13 @@ local function makeGui()
 
     local button = Instance.new("TextButton")
     button.Name = "Activate"
-    button.Size = UDim2.new(1, -48, 0, 56)
-    button.Position = UDim2.fromOffset(24, 192)
+    button.Size = UDim2.new(1, -40, 0, 48)
+    button.Position = UDim2.fromOffset(20, 166)
     button.BackgroundColor3 = CONFIG.accent
     button.BorderSizePixel = 0
     button.AutoButtonColor = false
     button.Font = Enum.Font.GothamBold
-    button.TextSize = 19
+    button.TextSize = 17
     button.TextColor3 = CONFIG.background
     button.Text = "Ativar"
     button.Parent = card
@@ -348,25 +340,16 @@ local function makeGui()
     local status = makeLabel(card, {
         name = "Status",
         text = "",
-        size = 17,
-        color = CONFIG.muted,
-        position = UDim2.fromOffset(24, 262),
-        size2 = UDim2.new(1, -48, 0, 30),
-    })
-
-    local footer = makeLabel(card, {
-        name = "Footer",
-        text = CONFIG.message,
         size = 15,
-        color = Color3.fromRGB(80, 80, 80),
-        position = UDim2.fromOffset(24, 308),
-        size2 = UDim2.new(1, -48, 0, 26),
+        color = CONFIG.muted,
+        position = UDim2.fromOffset(20, 226),
+        size2 = UDim2.new(1, -40, 0, 26),
     })
 
     -- Painel de confirmacao (logo + versao), mostrado apos a key ser aceita
     local done = Instance.new("Frame")
     done.Name = "Connected"
-    done.Size = UDim2.fromOffset(520, 250)
+    done.Size = UDim2.fromOffset(420, 210)
     done.Position = UDim2.fromScale(0.5, 0.5)
     done.AnchorPoint = Vector2.new(0.5, 0.5)
     done.BackgroundColor3 = CONFIG.background
@@ -378,7 +361,7 @@ local function makeGui()
     makeStroke(done, CONFIG.line, 1)
 
     local doneHeader = Instance.new("Frame")
-    doneHeader.Size = UDim2.new(1, 0, 0, 96)
+    doneHeader.Size = UDim2.new(1, 0, 0, 84)
     doneHeader.BackgroundColor3 = CONFIG.surface
     doneHeader.BorderSizePixel = 0
     doneHeader.ZIndex = 5
@@ -394,45 +377,45 @@ local function makeGui()
         fix.Parent = doneHeader
     end
 
-    local doneLogo = makeLogo(doneHeader, 60, UDim2.fromOffset(24, 18))
+    local doneLogo = makeLogo(doneHeader, 48, UDim2.fromOffset(20, 18))
     doneLogo.ZIndex = 6
 
     local doneTitle = makeLabel(doneHeader, {
         text = CONFIG.title,
         font = Enum.Font.GothamBold,
-        size = 32,
-        position = UDim2.fromOffset(100, 18),
-        size2 = UDim2.new(1, -124, 0, 38),
+        size = 26,
+        position = UDim2.fromOffset(82, 16),
+        size2 = UDim2.new(1, -102, 0, 34),
     })
     doneTitle.ZIndex = 6
 
     local doneSubtitle = makeLabel(doneHeader, {
         text = "Conectado",
-        size = 18,
+        size = 15,
         color = CONFIG.success,
-        position = UDim2.fromOffset(100, 54),
-        size2 = UDim2.new(1, -124, 0, 26),
+        position = UDim2.fromOffset(82, 46),
+        size2 = UDim2.new(1, -102, 0, 22),
     })
     doneSubtitle.ZIndex = 6
 
     local doneInfo = makeLabel(done, {
         text = "",
-        size = 18,
+        size = 16,
         color = CONFIG.muted,
-        position = UDim2.fromOffset(24, 116),
-        size2 = UDim2.new(1, -48, 0, 70),
+        position = UDim2.fromOffset(20, 100),
+        size2 = UDim2.new(1, -40, 0, 60),
         wrap = true,
         valign = Enum.TextYAlignment.Top,
     })
     doneInfo.ZIndex = 6
 
     local doneClose = Instance.new("TextButton")
-    doneClose.Size = UDim2.new(1, -48, 0, 46)
-    doneClose.Position = UDim2.new(0, 24, 1, -70)
+    doneClose.Size = UDim2.new(1, -40, 0, 42)
+    doneClose.Position = UDim2.new(0, 20, 1, -62)
     doneClose.BackgroundColor3 = CONFIG.surface
     doneClose.BorderSizePixel = 0
     doneClose.Font = Enum.Font.GothamBold
-    doneClose.TextSize = 17
+    doneClose.TextSize = 16
     doneClose.TextColor3 = CONFIG.accent
     doneClose.Text = "Fechar"
     doneClose.ZIndex = 6
@@ -462,7 +445,6 @@ local function makeGui()
         input = input,
         button = button,
         status = status,
-        footer = footer,
         done = done,
         doneInfo = doneInfo,
     }

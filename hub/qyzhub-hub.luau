@@ -5047,7 +5047,7 @@ end
 -- [ script ] -- / centraliza o painel e encolhe ele quando a tela Ã© menor que o desenho
 local TELA = {
     Ajustar = true,
-    Ocupa = 0.5,
+    Ocupa = 0.65,
 }
 
 local function ajustarATela(tela, raiz)
