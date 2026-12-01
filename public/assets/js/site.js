@@ -84,6 +84,12 @@ function primeAssetsFromCache() {
 
 primeAssetsFromCache();
 
+// Painel aberto em outra aba troca a imagem: o site pega na hora, sem F5.
+window.addEventListener('storage', (event) => {
+  if (event.key !== ASSET_CACHE_KEY) return;
+  primeAssetsFromCache();
+});
+
 function number(value) {
   return new Intl.NumberFormat('pt-BR').format(Number(value || 0));
 }
@@ -137,7 +143,7 @@ function resolveGameImage(game) {
 function bustUrl(value) {
   const url = String(value || '').trim();
   if (!url || /^(linear|radial|conic)-gradient|^#|^rgb/i.test(url)) return url;
-  if (url.startsWith('data:')) return url;
+  if (url.startsWith('data:') || url.startsWith('blob:')) return url;
   if (/[?&]v=/.test(url)) return url;
   if (/(^|[/~-])img-\d{10,}-[0-9a-f]{8,}\.[a-z0-9]+$/i.test(url)) return url;
   return `${url}${url.includes('?') ? '&' : '?'}v=${Date.now()}`;

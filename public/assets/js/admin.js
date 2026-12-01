@@ -210,10 +210,39 @@ function adminCacheAssets(patch) {
 function bustAssetUrl(value) {
   const url = String(value || '').trim();
   if (!url) return '';
-  if (url.startsWith('data:')) return url;
+  if (url.startsWith('data:') || url.startsWith('blob:')) return url;
   if (/[?&]v=/.test(url)) return url;
   if (/(^|[/~-])img-\d{10,}-[0-9a-f]{8,}\.[a-z0-9]+$/i.test(url)) return url;
   return `${url}${url.includes('?') ? '&' : '?'}v=${Date.now()}`;
+}
+
+// Lê o arquivo como data URL. data: está liberado no CSP e sobrevive sem
+// revogar blob, então a prévia nunca pisca nem some antes da hora.
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) { resolve(''); return; }
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(reader.error || new Error('Falha ao ler o arquivo.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+// Prévia instantânea a partir do arquivo escolhido: a foto aparece antes do
+// upload terminar, então o campo nunca fica com a imagem antiga na tela.
+async function previewFileLocally(kind, file) {
+  const drop = $(`#${kind}-drop`);
+  if (!drop || !file) return '';
+  const previous = state.assets[kind];
+  try {
+    const dataUrl = await readFileAsDataUrl(file);
+    state.assets[kind] = dataUrl;
+    renderHeroPreview(kind);
+    return dataUrl;
+  } catch {
+    state.assets[kind] = previous;
+    return '';
+  }
 }
 
 function applyBrandLogo(url) {
@@ -306,13 +335,17 @@ function bindHeroUpload(kind, folder) {
 
 async function uploadHeroImage(file, kind, folder) {
   const drop = $(`#${kind}-drop`);
+  const previous = state.assets[kind];
   drop?.classList.add('is-uploading');
+  await previewFileLocally(kind, file);
   try {
     const url = await uploadImageFile(file, folder);
     state.assets[kind] = url;
     adminCacheAssets({ [kind]: url });
     renderHeroPreview(kind);
   } catch (error) {
+    state.assets[kind] = previous;
+    renderHeroPreview(kind);
     status(error.message, true);
   } finally {
     drop?.classList.remove('is-uploading');
@@ -931,14 +964,21 @@ function renderImagePreview(kind = 'image') {
 async function handleImageFile(file, kind = 'image') {
   const target = IMAGE_TARGETS[kind];
   const zone = target && $(target.zone);
-  if (!file || !zone) return;
+  const form = $('#game-form');
+  if (!file || !zone || !form) return;
+  const previous = form.elements[target.field].value;
   zone.classList.add('is-uploading');
   try {
+    const dataUrl = await readFileAsDataUrl(file);
+    form.elements[target.field].value = dataUrl;
+    renderImagePreview(kind);
     const url = await uploadImageFile(file, target.folder || 'games');
-    $('#game-form').elements[target.field].value = url;
+    form.elements[target.field].value = url;
     renderImagePreview(kind);
     scheduleGame();
   } catch (error) {
+    form.elements[target.field].value = previous;
+    renderImagePreview(kind);
     status(error.message, true);
   } finally {
     zone.classList.remove('is-uploading');

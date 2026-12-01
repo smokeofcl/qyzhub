@@ -346,7 +346,9 @@ select { border-radius: 14px; }
   margin-top: 7px;
   min-height: 190px;
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
   padding: 18px;
   border: 1px dashed rgba(255, 255, 255, 0.22);
   background: rgba(6, 6, 6, 0.7);
@@ -361,19 +363,22 @@ select { border-radius: 14px; }
 .image-drop img,
 .image-drop-img {
   width: 100%;
+  max-width: 100%;
   max-height: 320px;
   object-fit: contain;
   display: block;
   border-radius: 12px;
 }
 .image-drop.has-image .image-drop-copy { display: none; }
-.image-drop-copy { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
-.image-drop-copy strong { font-size: 13px; color: #ffffff; }
-.image-drop-copy span { margin-left: auto; font-size: 11px; color: var(--admin-muted-2); white-space: nowrap; }
-.image-drop.has-image { border-style: solid; border-color: var(--admin-line); padding: 8px; min-height: 0; }
+.image-drop-copy { width: 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; text-align: left; }
+.image-drop-copy strong { min-width: 0; font-size: 13px; color: #ffffff; overflow-wrap: anywhere; }
+.image-drop-copy span { margin-left: auto; font-size: 11px; color: var(--admin-muted-2); white-space: normal; overflow-wrap: anywhere; }
+.image-drop.has-image { border-style: solid; border-color: var(--admin-line); padding: 8px; min-height: 120px; }
+.image-drop.has-image img { min-height: 104px; }
 .image-preview {
   margin-top: 8px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 8px;
   border: 1px solid var(--admin-line);
@@ -538,11 +543,26 @@ select { border-radius: 14px; }
   word-break: normal;
 }
 
+/* Campos: valor longo nunca vaza, corta com reticências dentro da caixa. */
 .admin-body input,
-.admin-body textarea,
 .admin-body select {
   max-width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
   text-overflow: ellipsis;
+}
+.admin-body textarea { max-width: 100%; min-width: 0; }
+
+/* Rótulos e legendas de campo quebram em vez de empurrar o layout. */
+.admin-body .field > span,
+.admin-body .field > label,
+.admin-body .card-kicker,
+.admin-body .eyebrow,
+.admin-body .field-hint,
+.admin-body .panel-sub {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .list-top { flex-wrap: wrap; }
