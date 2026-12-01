@@ -195,20 +195,44 @@ async function copyText(value, label) {
   }
 }
 
+const ADMIN_ASSET_CACHE = 'qyzhub:assets:v1';
+
+function adminCachedAssets() {
+  try { return JSON.parse(localStorage.getItem(ADMIN_ASSET_CACHE) || '{}') || {}; } catch { return {}; }
+}
+
+function adminCacheAssets(patch) {
+  try {
+    localStorage.setItem(ADMIN_ASSET_CACHE, JSON.stringify({ ...adminCachedAssets(), ...patch }));
+  } catch { /* modo privado */ }
+}
+
+function bustAssetUrl(value) {
+  const url = String(value || '').trim();
+  if (!url) return '';
+  if (url.startsWith('data:')) return url;
+  if (/[?&]v=/.test(url)) return url;
+  if (/(^|[~-])img-\d{10,}-[0-9a-f]{8,}\.[a-z0-9]+$/i.test(url)) return url;
+  return `${url}${url.includes('?') ? '&' : '?'}v=${Date.now()}`;
+}
+
 function applyBrandLogo(url) {
   const image = $('#admin-brand-logo');
   if (!image) return;
-  if (url) {
-    image.src = url;
-    image.hidden = false;
-    const mark = image.parentElement?.querySelector('.brand-mark');
-    if (mark) mark.hidden = true;
-  } else {
+  if (!url) {
+    image.classList.remove('is-loaded');
+    image.classList.add('is-missing');
     image.removeAttribute('src');
-    image.hidden = true;
-    const mark = image.parentElement?.querySelector('.brand-mark');
-    if (mark) mark.hidden = false;
+    return;
   }
+  image.classList.remove('is-missing');
+  image.onload = () => image.classList.add('is-loaded');
+  image.onerror = () => {
+    image.classList.remove('is-loaded');
+    image.classList.add('is-missing');
+  };
+  if (image.getAttribute('src') !== url) image.src = url;
+  if (image.complete && image.naturalWidth > 0) image.classList.add('is-loaded');
 }
 
 function renderHeroPreview(kind) {
@@ -223,13 +247,16 @@ function renderHeroPreview(kind) {
   if (!image || !zone) return;
   const url = state.assets[kind];
   const copy = $('.image-drop-copy', zone);
+  image.onload = () => image.classList.add('is-loaded');
   image.onerror = () => {
     image.hidden = true;
+    image.classList.remove('is-loaded');
     zone.classList.remove('has-image');
     if (copy) copy.hidden = false;
   };
   if (url) {
-    image.src = url;
+    const fresh = bustAssetUrl(url);
+    if (image.getAttribute('src') !== fresh) image.src = fresh;
     image.hidden = false;
     zone.classList.add('has-image');
     if (copy) copy.hidden = true;
@@ -239,7 +266,7 @@ function renderHeroPreview(kind) {
     zone.classList.remove('has-image');
     if (copy) copy.hidden = false;
   }
-  if (kind === 'logo') applyBrandLogo(url);
+  if (kind === 'logo') applyBrandLogo(url ? bustAssetUrl(url) : null);
 }
 
 function bindHeroUpload(kind, folder) {
@@ -283,6 +310,7 @@ async function uploadHeroImage(file, kind, folder) {
   try {
     const url = await uploadImageFile(file, folder);
     state.assets[kind] = url;
+    adminCacheAssets({ [kind]: url });
     renderHeroPreview(kind);
   } catch (error) {
     status(error.message, true);
@@ -297,6 +325,11 @@ async function loadHeroAssets() {
     state.assets.logo = assets.logo?.url || null;
     state.assets.dashboard = assets.dashboard?.url || null;
     state.assets.float = assets.float?.url || null;
+    adminCacheAssets({
+      logo: state.assets.logo,
+      dashboard: state.assets.dashboard,
+      float: state.assets.float,
+    });
     renderHeroPreview('logo');
     renderHeroPreview('dashboard');
     renderHeroPreview('float');
@@ -874,13 +907,16 @@ function renderImagePreview(kind = 'image') {
   if (!form || !zone || !image) return;
   const url = form.elements[target.field].value.trim();
   const copy = $('.image-drop-copy', zone);
+  image.onload = () => image.classList.add('is-loaded');
   image.onerror = () => {
     image.hidden = true;
+    image.classList.remove('is-loaded');
     zone.classList.remove('has-image');
     if (copy) copy.hidden = false;
   };
   if (url) {
-    image.src = url;
+    const fresh = bustAssetUrl(url);
+    if (image.getAttribute('src') !== fresh) image.src = fresh;
     image.hidden = false;
     zone.classList.add('has-image');
     if (copy) copy.hidden = true;
@@ -1194,12 +1230,9 @@ async function loadAdminAssets() {
   try {
     const assets = await api('/api/assets');
     const logo = assets.logo?.url || null;
-    const image = $('#admin-brand-logo');
-    if (image && logo) {
-      image.src = logo;
-      image.hidden = false;
-      const mark = image.parentElement.querySelector('.brand-mark');
-      if (mark) mark.hidden = true;
+    if (logo) {
+      adminCacheAssets({ logo });
+      applyBrandLogo(bustAssetUrl(logo));
     }
     const datalist = $('#game-images');
     if (datalist) {
@@ -1252,3 +1285,6 @@ async function init() {
 }
 
 init();
+
+// Pinta o logo do painel a partir do cache antes de qualquer fetch.
+applyBrandLogo(adminCachedAssets().logo || null);

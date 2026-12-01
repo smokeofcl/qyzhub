@@ -1,5 +1,5 @@
 {
-  "salvo_em": "2026-11-30T22:30:45.284Z",
+  "salvo_em": "2026-12-01T03:40:29.233Z",
   "deploy_version": "repo-92ee2bd71f",
   "arquivos": [
     {
@@ -68,9 +68,9 @@
     {
       "arquivo": "lib/assets.js",
       "existe": true,
-      "bytes": 2852,
-      "sha256": "CAA734AEA54F1DAF951B93CC7C27F7A97AFF123F16826921852332D8197CB553",
-      "mtime": "2026-11-30T21:38:54.615Z"
+      "bytes": 3320,
+      "sha256": "4DFD94872C0E3B91084E6D7FA4C5EAD3D4E5E128648CCB992B9C269183D29BD0",
+      "mtime": "2026-12-01T03:38:11.499Z"
     },
     {
       "arquivo": "lib/store-sqlite.js",
@@ -82,16 +82,16 @@
     {
       "arquivo": "server.js",
       "existe": true,
-      "bytes": 45974,
-      "sha256": "B56E969DAC203F09FDE602B01C7C6EF7075359C40D8DDF64B76DFA6AF5F33CA8",
-      "mtime": "2026-11-30T21:39:17.335Z"
+      "bytes": 46360,
+      "sha256": "7EDCF02273016FDC2F7AB267E1F3F50503A3EFC349B336D196FC18DD5ADFC12D",
+      "mtime": "2026-12-01T03:38:11.498Z"
     },
     {
       "arquivo": "vercel.json",
       "existe": true,
-      "bytes": 1242,
-      "sha256": "46B08657F4C813C0DA88AC315959BE30AD42C89F14DAD4AD8537E79F9E1867B4",
-      "mtime": "2026-11-29T07:41:50.351Z"
+      "bytes": 1241,
+      "sha256": "8A023834BCE859B758D1FAEB6CBEC6CA27CB775162554838B0CFEEEB9CBE9243",
+      "mtime": "2026-12-01T03:40:23.958Z"
     },
     {
       "arquivo": "package.json",
@@ -103,23 +103,23 @@
     {
       "arquivo": "public/admin.html",
       "existe": true,
-      "bytes": 17768,
-      "sha256": "DB68FE49AAE546F445C5E2BC1B8078E64364E4858AF2DD4751B17AB8424D2892",
-      "mtime": "2026-11-30T21:42:23.788Z"
+      "bytes": 17740,
+      "sha256": "3AD0A890835BFD13873B4E6A71997C5E259052041358B54C8EBD963CA361D088",
+      "mtime": "2026-12-01T03:36:05.209Z"
     },
     {
       "arquivo": "public/assets/js/admin.js",
       "existe": true,
-      "bytes": 45045,
-      "sha256": "CFA3F17953A0D5B4CD6E2F4B18CE8FC391211FFBA26BBDD72102B1EA46DE67E7",
-      "mtime": "2026-11-30T21:34:16.753Z"
+      "bytes": 46431,
+      "sha256": "8617A4ACC319F8D5C9ECCE3E0F64F41C96C0358629488D23B056C9F9B3BB494A",
+      "mtime": "2026-12-01T03:38:11.502Z"
     },
     {
       "arquivo": "public/assets/js/site.js",
       "existe": true,
-      "bytes": 16150,
-      "sha256": "2C27797BCB30212B19D4C335F614B200A2D1A6FEC750A059EF1C18CF9D0512DA",
-      "mtime": "2026-11-29T17:37:32.551Z"
+      "bytes": 18289,
+      "sha256": "4805EB8089BD27C17DC1E7EE0E49F2A69076E09D708E4A54F74C74A8BE05E97B",
+      "mtime": "2026-12-01T03:38:11.501Z"
     },
     {
       "arquivo": "test/smoke.mjs",

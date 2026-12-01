@@ -503,3 +503,47 @@ select { border-radius: 14px; }
   .raw-row input { grid-column: 1 / -1; }
   .raw-row .mini-button { width: 100%; }
 }
+
+/* Contenção de texto no painel: nenhum campo ou card estoura. */
+input, textarea, select,
+.field,
+.field > span,
+.field > label,
+.form-grid,
+.form-section,
+.form-card,
+.surface,
+.list-card,
+.list-top,
+.list-top strong,
+.list-meta,
+.pill-row,
+.pill,
+.image-drop,
+.image-drop-copy,
+.image-drop-copy strong,
+.card-head,
+.card-head h3,
+.panel-head,
+.panel-head h2,
+.panel-sub,
+.warning-line,
+.side-tab,
+.mono-field,
+.code-editor {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+input, textarea, select { text-overflow: ellipsis; }
+textarea, .code-editor { text-overflow: clip; }
+.image-drop-copy span { white-space: normal; }
+.list-top { flex-wrap: wrap; }
+.panel-head { flex-wrap: wrap; }
+.warning-line { text-align: left; }
+
+@media (max-width: 720px) {
+  .list-top,
+  .pill-row { justify-content: flex-start; }
+}

@@ -640,10 +640,15 @@ async function handleApi(req, res, pathname) {
       const asset = await assets.downloadAsset(folder, name);
       if (!asset) return sendError(res, 404, 'Imagem não encontrada no build.', objectPath);
       const contentType = asset.contentType || MIME[path.extname(name).toLowerCase()] || 'application/octet-stream';
+      // Nome de upload carrega timestamp + hash: conteudo e imutavel de fato.
+      // Nome legado pode ser sobrescrito, entao revalida sempre.
+      const versionado = /(^|[~-])img-\d{10,}-[0-9a-f]{8,}\.[a-z0-9]+$/i.test(name);
       res.writeHead(200, {
         'Content-Type': contentType,
         'Content-Length': asset.body.length,
-        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Cache-Control': versionado
+          ? 'public, max-age=31536000, immutable'
+          : 'public, max-age=0, must-revalidate',
         'X-Content-Type-Options': 'nosniff',
       });
       return res.end(asset.body);
@@ -847,7 +852,14 @@ async function handleApi(req, res, pathname) {
     }
 
     await store.logEvent('asset_upload', `Imagem ${filename} enviada.`, clientIp(req));
-    return sendJson(res, 201, { ok: true, url, size: buffer.length });
+    return sendJson(res, 201, {
+      ok: true,
+      url,
+      name: filename,
+      folder,
+      version: filename,
+      size: buffer.length,
+    });
   }
 
   if (pathname === '/api/admin/settings' && method === 'PUT') {

@@ -21,6 +21,69 @@ const state = {
   assets: { logo: null, banner: null, dashboard: null, float: null, games: [] },
 };
 
+// Última imagem boa vista por este navegador. Serve para pintar logo/banner no
+// primeiro frame, antes do fetch — sem letra de reserva e sem piscar.
+const ASSET_CACHE_KEY = 'qyzhub:assets:v1';
+
+function readAssetCache() {
+  try {
+    return JSON.parse(localStorage.getItem(ASSET_CACHE_KEY) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+
+function writeAssetCache(urls) {
+  try {
+    localStorage.setItem(ASSET_CACHE_KEY, JSON.stringify(urls));
+  } catch { /* modo privado: segue sem cache */ }
+}
+
+function paintLogo(image, url) {
+  if (!image) return;
+  if (!url) {
+    image.classList.remove('is-loaded');
+    image.classList.add('is-missing');
+    image.removeAttribute('src');
+    return;
+  }
+  image.classList.remove('is-missing');
+  image.onload = () => image.classList.add('is-loaded');
+  image.onerror = () => {
+    image.classList.remove('is-loaded');
+    image.classList.add('is-missing');
+  };
+  if (image.getAttribute('src') !== url) image.src = url;
+  if (image.complete && image.naturalWidth > 0) image.classList.add('is-loaded');
+}
+
+function primeAssetsFromCache() {
+  const cache = readAssetCache();
+  for (const id of ['#brand-logo', '#footer-logo']) paintLogo(document.querySelector(id), cache.logo || null);
+  if (cache.banner) document.documentElement.style.setProperty('--hero-image', `url("${cache.banner}")`);
+  if (cache.dashboard) {
+    const preview = document.querySelector('#dashboard-image');
+    const visual = document.querySelector('.hero-visual');
+    const mock = document.querySelector('.dashboard');
+    if (preview && visual && mock) {
+      preview.src = cache.dashboard;
+      preview.hidden = false;
+      visual.classList.add('has-custom-image');
+      mock.hidden = true;
+    }
+  }
+  if (cache.float) {
+    const floatImage = document.querySelector('#float-image');
+    if (floatImage) {
+      floatImage.src = cache.float;
+      floatImage.hidden = false;
+      document.querySelector('.hero-visual')?.classList.add('has-float-image');
+    }
+  }
+}
+
+primeAssetsFromCache();
+
 function number(value) {
   return new Intl.NumberFormat('pt-BR').format(Number(value || 0));
 }
@@ -60,7 +123,7 @@ function slugify(value) {
 
 function resolveGameImage(game) {
   const configured = String(game.image_url || '').trim();
-  if (configured && !/^(linear|radial|conic)-gradient|^#|^rgb/i.test(configured)) return configured;
+  if (configured && !/^(linear|radial|conic)-gradient|^#|^rgb/i.test(configured)) return bustUrl(configured);
 
   const wanted = slugify(game.title);
   if (!wanted) return null;
@@ -68,24 +131,22 @@ function resolveGameImage(game) {
     const file = slugify(asset.name.replace(/\.[^.]+$/, ''));
     return file === wanted || file.includes(wanted) || wanted.includes(file);
   });
-  return match?.url || null;
+  return match ? bustUrl(match.url) : null;
+}
+
+function bustUrl(value) {
+  const url = String(value || '').trim();
+  if (!url || /^(linear|radial|conic)-gradient|^#|^rgb/i.test(url)) return url;
+  if (url.startsWith('data:')) return url;
+  if (/[?&]v=/.test(url)) return url;
+  if (/(^|[~-])img-\d{10,}-[0-9a-f]{8,}\.[a-z0-9]+$/i.test(url)) return url;
+  return `${url}${url.includes('?') ? '&' : '?'}v=${Date.now()}`;
 }
 
 function renderAssets() {
   const logo = state.assets.logo?.url || null;
   for (const id of ['#brand-logo', '#footer-logo']) {
-    const image = document.querySelector(id);
-    if (!image) continue;
-    if (logo) {
-      image.src = logo;
-      image.hidden = false;
-      const mark = image.parentElement.querySelector('.brand-mark');
-      if (mark) mark.hidden = true;
-    } else {
-      image.hidden = true;
-      const mark = image.parentElement.querySelector('.brand-mark');
-      if (mark) mark.hidden = false;
-    }
+    paintLogo(document.querySelector(id), logo);
   }
 
   const banner = state.assets.banner?.url || null;
@@ -123,6 +184,8 @@ function renderAssets() {
       visual?.classList.remove('has-float-image');
     }
   }
+
+  writeAssetCache({ logo, banner, dashboard, float });
 }
 
 function renderDashboard(metrics) {
@@ -276,7 +339,7 @@ function openGameModal(index) {
   const image = document.querySelector('#game-modal-image');
   const logo = document.querySelector('#game-modal-logo');
   const fallback = document.querySelector('#game-modal-fallback');
-  const source = String(game.logo_url || '').trim() || resolveGameImage(game);
+  const source = bustUrl(String(game.logo_url || '').trim()) || resolveGameImage(game);
   if (source) {
     image.src = source;
     image.alt = `Logo de ${game.title}`;
