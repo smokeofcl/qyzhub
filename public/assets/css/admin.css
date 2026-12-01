@@ -504,41 +504,47 @@ select { border-radius: 14px; }
   .raw-row .mini-button { width: 100%; }
 }
 
-/* Contenção de texto no painel: nenhum campo ou card estoura. */
-input, textarea, select,
-.field,
-.field > span,
-.field > label,
-.form-grid,
-.form-section,
-.form-card,
-.surface,
-.list-card,
-.list-top,
-.list-top strong,
-.list-meta,
-.pill-row,
-.pill,
-.image-drop,
-.image-drop-copy,
-.image-drop-copy strong,
-.card-head,
-.card-head h3,
-.panel-head,
-.panel-head h2,
-.panel-sub,
-.warning-line,
-.side-tab,
-.mono-field,
-.code-editor {
+/* Contenção de texto no painel: nenhum campo, label ou card estoura. */
+.admin-body,
+.admin-body * {
   min-width: 0;
+}
+
+.admin-body h1,
+.admin-body h2,
+.admin-body h3,
+.admin-body h4,
+.admin-body p,
+.admin-body li,
+.admin-body span,
+.admin-body strong,
+.admin-body small,
+.admin-body label,
+.admin-body legend,
+.admin-body button,
+.admin-body a,
+.admin-body code,
+.admin-body summary {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
 
-input, textarea, select { text-overflow: ellipsis; }
-textarea, .code-editor { text-overflow: clip; }
-.image-drop-copy span { white-space: normal; }
+.admin-body .code-highlight,
+.admin-body .code-highlight code,
+.admin-body #script-content,
+.admin-body textarea,
+.admin-body pre {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.admin-body input,
+.admin-body textarea,
+.admin-body select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
 .list-top { flex-wrap: wrap; }
 .panel-head { flex-wrap: wrap; }
 .warning-line { text-align: left; }

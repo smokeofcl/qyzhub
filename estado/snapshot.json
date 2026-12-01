@@ -1,5 +1,5 @@
 {
-  "salvo_em": "2026-12-01T03:40:29.233Z",
+  "salvo_em": "2026-12-01T03:54:30.218Z",
   "deploy_version": "repo-92ee2bd71f",
   "arquivos": [
     {
@@ -68,9 +68,9 @@
     {
       "arquivo": "lib/assets.js",
       "existe": true,
-      "bytes": 3320,
-      "sha256": "4DFD94872C0E3B91084E6D7FA4C5EAD3D4E5E128648CCB992B9C269183D29BD0",
-      "mtime": "2026-12-01T03:38:11.499Z"
+      "bytes": 3321,
+      "sha256": "8861C962D9EC5314E226DAB5AC36B019EF40B91B7C80B41D88C54624635C3D76",
+      "mtime": "2026-12-01T03:53:40.841Z"
     },
     {
       "arquivo": "lib/store-sqlite.js",
@@ -82,9 +82,9 @@
     {
       "arquivo": "server.js",
       "existe": true,
-      "bytes": 46360,
-      "sha256": "7EDCF02273016FDC2F7AB267E1F3F50503A3EFC349B336D196FC18DD5ADFC12D",
-      "mtime": "2026-12-01T03:38:11.498Z"
+      "bytes": 46361,
+      "sha256": "0B5F9D61735AF32D9D6964676B5328FDDC8673870D4F202655489DEA498025DB",
+      "mtime": "2026-12-01T03:53:40.839Z"
     },
     {
       "arquivo": "vercel.json",
@@ -104,22 +104,22 @@
       "arquivo": "public/admin.html",
       "existe": true,
       "bytes": 17740,
-      "sha256": "3AD0A890835BFD13873B4E6A71997C5E259052041358B54C8EBD963CA361D088",
-      "mtime": "2026-12-01T03:36:05.209Z"
+      "sha256": "0A78A571B82109AB68E55EDD93E3D1C69F99D423F835C169F8B03F5865E0ADF6",
+      "mtime": "2026-12-01T03:53:46.970Z"
     },
     {
       "arquivo": "public/assets/js/admin.js",
       "existe": true,
-      "bytes": 46431,
-      "sha256": "8617A4ACC319F8D5C9ECCE3E0F64F41C96C0358629488D23B056C9F9B3BB494A",
-      "mtime": "2026-12-01T03:38:11.502Z"
+      "bytes": 46432,
+      "sha256": "55C28667359BA366D61AB491497F33AC2FED7827CA6DA2DC1DBD0B06D8F3ACDB",
+      "mtime": "2026-12-01T03:53:40.846Z"
     },
     {
       "arquivo": "public/assets/js/site.js",
       "existe": true,
-      "bytes": 18289,
-      "sha256": "4805EB8089BD27C17DC1E7EE0E49F2A69076E09D708E4A54F74C74A8BE05E97B",
-      "mtime": "2026-12-01T03:38:11.501Z"
+      "bytes": 18290,
+      "sha256": "9EEBD03A7C87C9334D3042BE58C25EC9C7F54338305B3E2F5A54D384691DA3C4",
+      "mtime": "2026-12-01T03:53:40.843Z"
     },
     {
       "arquivo": "test/smoke.mjs",

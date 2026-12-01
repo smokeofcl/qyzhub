@@ -139,7 +139,7 @@ function bustUrl(value) {
   if (!url || /^(linear|radial|conic)-gradient|^#|^rgb/i.test(url)) return url;
   if (url.startsWith('data:')) return url;
   if (/[?&]v=/.test(url)) return url;
-  if (/(^|[~-])img-\d{10,}-[0-9a-f]{8,}\.[a-z0-9]+$/i.test(url)) return url;
+  if (/(^|[/~-])img-\d{10,}-[0-9a-f]{8,}\.[a-z0-9]+$/i.test(url)) return url;
   return `${url}${url.includes('?') ? '&' : '?'}v=${Date.now()}`;
 }
 

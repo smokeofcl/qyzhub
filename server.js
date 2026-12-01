@@ -642,7 +642,7 @@ async function handleApi(req, res, pathname) {
       const contentType = asset.contentType || MIME[path.extname(name).toLowerCase()] || 'application/octet-stream';
       // Nome de upload carrega timestamp + hash: conteudo e imutavel de fato.
       // Nome legado pode ser sobrescrito, entao revalida sempre.
-      const versionado = /(^|[~-])img-\d{10,}-[0-9a-f]{8,}\.[a-z0-9]+$/i.test(name);
+      const versionado = /(^|[/~-])img-\d{10,}-[0-9a-f]{8,}\.[a-z0-9]+$/i.test(name);
       res.writeHead(200, {
         'Content-Type': contentType,
         'Content-Length': asset.body.length,

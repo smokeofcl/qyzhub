@@ -905,18 +905,23 @@ body.modal-open { overflow: hidden; }
   .float-panel { width: min(48%, 210px); right: 2px; bottom: -18px; transform: rotate(3deg); }
 }
 
-/* Contenção de texto: nada estoura card, preço, tag ou modal. */
+/* Contenção de texto: todo bloco que recebe conteúdo do painel quebra linha. */
+.hero-grid > *,
 .hero-copy,
+.stats,
+.stat,
 .section-head,
+.about-grid > *,
+.card-grid,
 .game-card,
 .game-body,
+.plan-grid,
 .plan-card,
-.plan-name,
 .plan-features,
 .plan-features li,
-.stat,
-.dash-tile,
+.contact-card,
 .dashboard,
+.dash-tile,
 .game-modal-card,
 .game-modal-intro,
 .game-modal-script,
@@ -924,26 +929,36 @@ body.modal-open { overflow: hidden; }
   min-width: 0;
 }
 
-.game-card,
-.game-body,
-.game-body h3,
-.game-body p,
-.tag,
-.plan-card,
-.plan-name,
-.plan-features li,
-.plan-duration,
+h1, h2, h3, h4, h5, h6,
+p, li, dt, dd, blockquote, figcaption,
+.eyebrow,
+.lede,
+.section-lede,
 .stat strong,
 .stat span,
+.tag,
+.plan-name,
+.plan-price,
+.plan-duration,
+.plan-features li,
 .dash-tile span,
 .dash-tile small,
 .dash-terminal code,
+.game-body h3,
+.game-body p,
+.game-cover span,
 .game-modal-intro h2,
 .game-modal-intro > p,
 .game-modal-intro .tag,
-.game-cover span {
+.footer-inner,
+#footer-text {
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+h1, h2, h3,
+.plan-price {
+  hyphens: auto;
 }
 
 .game-body h3,
@@ -955,8 +970,13 @@ body.modal-open { overflow: hidden; }
 .game-body h3 { -webkit-line-clamp: 2; line-clamp: 2; }
 .game-body p { -webkit-line-clamp: 4; line-clamp: 4; }
 
-.plan-price { overflow-wrap: anywhere; }
 .dashboard-url { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.hero-visual,
+.dashboard-preview,
+.float-panel {
+  max-width: 100%;
+}
 
 img,
 svg,
